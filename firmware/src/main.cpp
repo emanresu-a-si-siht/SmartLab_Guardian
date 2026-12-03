@@ -15,14 +15,19 @@
 #include "page.h"
 #include "control_rules.h"
 #include "room_lcd.h"
+#if !SENSOR
+#define DISABLE_LED_FEEDBACK
+#include <IRremote.hpp>
+#include "ir_keys.h"
+#endif
 #include <algorithm>
 
 #ifdef OTA_RELEASE
-#define VERSION "1.2.2"
+#define VERSION "1.2.3"
 #elif SENSOR
 #define VERSION "1.0.0"
 #else
-#define VERSION "1.0.3"
+#define VERSION "1.0.4"
 #endif
 const char *role = SENSOR ? "sensor" : "controller";
 static const char imageTag[] = "SLG-FW1|"
@@ -444,6 +449,151 @@ bool valid(DynamicJsonDocument &d) {
            strlen(radio) == 32 && strspn(radio, "0123456789abcdefABCDEF") == 32 &&
            d["lightDark"].as<int>() != d["lightBright"].as<int>();
 }
+#if !SENSOR
+// Physical USB learning only. IR is not an authenticated channel.
+IrKey irKeys[irKeyCount]{};
+bool irReady = false;
+int irLearning = -1;
+int64_t irLearnUntil = 0;
+int64_t irLastFrame = -1000;
+IrKey irLastKey{};
+
+void initIr() {
+    if (!(cfg["irEnabled"] | true))
+        return;
+    const int pin = cfg["irPin"] | 6; // D3 on the intended Yolo UNO pinout
+    if (!((pin >= 1 && pin <= 18) || pin == 21 ||
+          (pin >= 38 && pin <= 42) || pin == 47 || pin == 48) ||
+        pin == (cfg["roomPixelPin"] | defaultRoomPixelPin) ||
+        pin == cfg["fanPin"].as<int>() || pin == cfg["servoPin"].as<int>() ||
+        pin == cfg["alarmPixel"].as<int>() ||
+        ((cfg["lcdEnabled"] | true) &&
+         (pin == (cfg["lcdSda"] | 11) || pin == (cfg["lcdScl"] | 12)))) {
+        Serial.println("IR pin invalid; controller continues without IR");
+        return;
+    }
+    Preferences nvs;
+    if (nvs.begin("slg-ir", true)) {
+        if (nvs.getBytesLength("keys-v1") == sizeof irKeys)
+            nvs.getBytes("keys-v1", irKeys, sizeof irKeys);
+        nvs.end();
+    }
+    IrReceiver.begin(uint8_t(pin), false);
+    irReady = true;
+    Serial.printf("IR ready GPIO%d; SLG IR LIST / SLG IR LEARN 1..7\n", pin);
+}
+bool saveIrKeys(const IrKey (&keys)[irKeyCount]) {
+    Preferences nvs;
+    if (!nvs.begin("slg-ir", false))
+        return false;
+    bool ok = nvs.putBytes("keys-v1", keys, sizeof keys) == sizeof keys;
+    nvs.end();
+    return ok;
+}
+void irUsb(const String &line) {
+    if (!irReady || !ready) {
+        Serial.println("IR ERROR not_ready");
+        return;
+    }
+    if (line == "SLG IR LIST") {
+        for (unsigned i = 0; i < irKeyCount; ++i) {
+            const auto &key = irKeys[i];
+            if (key.used == 1)
+                Serial.printf("IR %u %s protocol=%u address=0x%04X command=0x%04X\n",
+                              i + 1, irActionName(i), unsigned(key.protocol),
+                              unsigned(key.address), unsigned(key.command));
+            else
+                Serial.printf("IR %u %s unassigned\n", i + 1, irActionName(i));
+        }
+    } else if (line == "SLG IR CANCEL") {
+        irLearning = -1;
+        Serial.println("IR learning cancelled");
+    } else if (line == "SLG IR CLEAR") {
+        IrKey empty[irKeyCount]{};
+        if (saveIrKeys(empty)) {
+            memcpy(irKeys, empty, sizeof irKeys);
+            irLearning = -1;
+            Serial.println("IR mappings cleared");
+        } else
+            Serial.println("IR ERROR storage");
+    } else if (line.startsWith("SLG IR LEARN ") && line.length() == 14 &&
+               line[13] >= '1' && line[13] <= '7') {
+        irLearning = line[13] - '1';
+        irLearnUntil = nowMs() + 15000;
+        Serial.printf("IR LEARN %d %s: press one remote key within 15s\n",
+                      irLearning + 1, irActionName(irLearning));
+    } else
+        Serial.println("IR ERROR use LIST, LEARN 1..7, CANCEL or CLEAR");
+}
+void serviceIr() {
+    if (!irReady)
+        return;
+    const int64_t ms = nowMs();
+    if (irLearning >= 0 && ms >= irLearnUntil) {
+        irLearning = -1;
+        Serial.println("IR learning timeout");
+    }
+    if (!IrReceiver.decode())
+        return;
+    const auto &data = IrReceiver.decodedIRData;
+    const IrKey key{uint16_t(data.protocol), data.address, data.command, 1};
+    const uint8_t flags = data.flags;
+    IrReceiver.resume();
+    if (key.protocol == UNKNOWN ||
+        (flags & (IRDATA_FLAGS_WAS_OVERFLOW | IRDATA_FLAGS_PARITY_FAILED)))
+        return;
+    // Suppress repeated toggles while holding a button, including repeated full frames.
+    const bool duplicate = sameIrKey(irLastKey, key) && ms - irLastFrame < 250;
+    irLastFrame = ms;
+    irLastKey = key;
+    if (duplicate || (flags & (IRDATA_FLAGS_IS_REPEAT | IRDATA_FLAGS_IS_AUTO_REPEAT)))
+        return;
+    Serial.printf("IR RX protocol=%u address=0x%04X command=0x%04X\n",
+                  unsigned(key.protocol), unsigned(key.address), unsigned(key.command));
+    if (irLearning >= 0) {
+        const int prior = findIrKey(irKeys, key);
+        if (prior >= 0 && prior != irLearning) {
+            Serial.printf("IR ERROR already assigned to %s; press another key\n", irActionName(prior));
+            return;
+        }
+        IrKey staged[irKeyCount];
+        memcpy(staged, irKeys, sizeof staged);
+        staged[irLearning] = key;
+        if (saveIrKeys(staged)) {
+            memcpy(irKeys, staged, sizeof irKeys);
+            Serial.printf("IR SAVED %d %s\n", irLearning + 1, irActionName(irLearning));
+        } else
+            Serial.println("IR ERROR storage");
+        irLearning = -1;
+        return; // Learning never executes a command.
+    }
+    const int index = findIrKey(irKeys, key);
+    if (index < 0) {
+        Serial.println("IR unmapped key");
+        return;
+    }
+    const char *err = nullptr;
+    {
+        Lock lock;
+        tick();
+        StaticJsonDocument<128> params;
+        const char *method = nullptr;
+        switch (IrAction(index)) {
+            case IrAction::Auto: method = "setMode"; params.set("AUTO"); break;
+            case IrAction::Manual: method = "setMode"; params.set("MANUAL"); break;
+            case IrAction::Security: method = "setMode"; params.set("SECURITY"); break;
+            case IrAction::Light: method = "setLight"; params.set(!light); break;
+            case IrAction::Fan: method = "setFan"; params.set(!fan); break;
+            case IrAction::Vent: method = "setVent"; params.set(!vent); break;
+            case IrAction::Ack: method = "ackAlarm"; params.set(true); break;
+            default: return;
+        }
+        err = command(method, params.as<JsonVariantConst>());
+    }
+    Serial.printf("IR %s %s\n", irActionName(index), err ? err : "OK");
+}
+#endif
+
 void usb() {
     static String line;
     while (Serial.available()) {
@@ -455,6 +605,10 @@ void usb() {
                 line += c;
             continue;
         }
+#if !SENSOR
+        if (line.startsWith("SLG IR "))
+            irUsb(line);
+#endif
         if (line == "SLG INFO")
             Serial.printf("SLG INFO %s %s %s\n", role, VERSION, WiFi.macAddress().c_str());
         if (line.startsWith("SLG CONFIG ")) {
@@ -537,6 +691,9 @@ void setup() {
         pixel.show();
         tick();
         initLcd();
+#if !SENSOR
+        initIr();
+#endif
     }
     esp_wifi_set_channel(cfg["channel"] | 6, WIFI_SECOND_CHAN_NONE);
     esp_now_peer_info_t p{};
@@ -564,6 +721,9 @@ void loop() {
         return;
     }
     esp_task_wdt_reset();
+#if !SENSOR
+    serviceIr();
+#endif
     LcdRows displayRows{};
     {
         Lock l;
