@@ -17,9 +17,11 @@
 #include <algorithm>
 
 #ifdef OTA_RELEASE
-#define VERSION "1.1.0"
-#else
+#define VERSION "1.2.0"
+#elif SENSOR
 #define VERSION "1.0.0"
+#else
+#define VERSION "1.0.1"
 #endif
 const char *role = SENSOR ? "sensor" : "controller";
 static const char imageTag[] = "SLG-FW1|"
@@ -58,6 +60,9 @@ unsigned retireAt = 0, retiredCount = 0;
 String mode = "AUTO";
 bool motion = false, fan = false, light = false, vent = false, alarmLatched = false, acknowledged = false,
      maintenance = false, ready = false;
+// Room lighting uses the external four-pixel Tiny RGB, not the onboard LED.
+constexpr int defaultRoomPixelPin = 18;  // Yolo UNO D9 (D9-D10 Grove port)
+Adafruit_NeoPixel roomPixel(4, defaultRoomPixelPin, NEO_GRB + NEO_KHZ800);
 Adafruit_NeoPixel pixel(1, 45, NEO_GRB + NEO_KHZ800);
 bool online() { return last >= 0 && nowMs() - last < 10000; }
 void off() { fan = light = vent = false; }
@@ -73,7 +78,11 @@ void tick() {
                          light, vent);
     }
     digitalWrite(cfg["fanPin"].as<int>(), fan);
-    digitalWrite(cfg["lightPin"].as<int>(), light);
+    const uint32_t roomColor = light ? roomPixel.Color(32, 32, 32) : 0;
+    if (roomPixel.getPixelColor(0) != roomColor) {
+        roomPixel.fill(roomColor);
+        roomPixel.show();
+    }
     int us = cfg[vent ? "servoOpenUs" : "servoClosedUs"];
     ledcWrite(0, uint32_t(us) * 16383 / 20000);
     uint32_t color = alarmLatched && !maintenance ? pixel.Color(25, acknowledged ? 10 : 0, 0) : 0;
@@ -415,6 +424,14 @@ esp_err_t ota(httpd_req_t *r) {
     return sentStatus;
 }
 bool valid(DynamicJsonDocument &d) {
+    if (!SENSOR) {
+        const int pin = d["roomPixelPin"] | defaultRoomPixelPin;
+        // Use only exposed general-purpose output GPIOs; never share an actuator pin.
+        if (!((pin >= 1 && pin <= 21) || (pin >= 38 && pin <= 42) || (pin >= 47 && pin <= 48)) ||
+            pin == d["fanPin"].as<int>() || pin == d["servoPin"].as<int>() ||
+            pin == d["alarmPixel"].as<int>())
+            return false;
+    }
     unsigned bytes[6];
     const char *mac = d["peerMac"] | "", *radio = d["radioKeyHex"] | "";
     return String(d["role"] | "") == role && strlen(d["ssid"] | "") > 0 && strlen(d["lanKey"] | "") >= 20 &&
@@ -483,7 +500,11 @@ void setup() {
     if (SENSOR)
         initSensor();
     else {
-        pinMode(cfg["lightPin"].as<int>(), OUTPUT);
+        // Old NVS configurations omit roomPixelPin; use D9 automatically.
+        roomPixel.setPin(cfg["roomPixelPin"] | defaultRoomPixelPin);
+        roomPixel.begin();
+        roomPixel.clear();
+        roomPixel.show();
         pinMode(cfg["fanPin"].as<int>(), OUTPUT);
         ledcSetup(0, 50, 14);
         ledcAttachPin(cfg["servoPin"].as<int>(), 0);
