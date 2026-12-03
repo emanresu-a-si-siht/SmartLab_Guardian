@@ -1,0 +1,8 @@
+PlatformIO Core 6.2.0 / espressif32 6.12.0 / Arduino-ESP32 2.0.17 / Yolo UNO ESP32-S3
+pio run -e sensor -e control -e control_ota
+Môi trường | vai trò | phiên bản | byte | SHA256
+sensor | sensor | 1.0.0 | 796720 | 6ad9abfcf83e96a3ce6d746d4a057b870058290729143419cc7a96d339bcf189
+control | controller | 1.0.0 | 778736 | d018908fdee2c759eb62541ecd1ef09b79b268b61000b5ca68163603a4319f2f
+control_ota | controller | 1.1.0 | 778736 | cd2cfdc7c21b015c672052946aae3388e977996b71f204b9eab84ae6b7a99d6e
+Kiểm tra trên PC: xác minh chip ESP32-S3, checksum và hash nội bộ bằng esptool cho cả ba ảnh. Bảng phân vùng có hai slot 3 MiB.
+Cần xác nhận nạp USB, OTA trên flash, ESP-NOW và đồng bộ tenant CoreIOT trên hệ thống thực.

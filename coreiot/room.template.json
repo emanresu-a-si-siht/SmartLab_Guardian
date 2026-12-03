@@ -1,0 +1,94 @@
+{
+  "title": "Room telemetry template",
+  "configuration": {
+    "widgets": {
+      "bc943eef-0633-5b9a-9fac-a0beccb0f5ea": {
+        "id": "bc943eef-0633-5b9a-9fac-a0beccb0f5ea",
+        "typeFullFqn": "system.charts.basic_timeseries",
+        "isSystemType": true,
+        "bundleAlias": "charts",
+        "typeAlias": "basic_timeseries",
+        "type": "timeseries",
+        "config": {
+          "title": "Nhiệt độ và độ ẩm",
+          "showTitle": true,
+          "showLegend": true,
+          "useDashboardTimewindow": true,
+          "settings": {},
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "0e258802-adc2-5d07-853c-2d0879be2512",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "type": "timeseries",
+                  "label": "temperature",
+                  "settings": {}
+                },
+                {
+                  "name": "humidity",
+                  "type": "timeseries",
+                  "label": "humidity",
+                  "settings": {}
+                }
+              ]
+            }
+          ]
+        },
+        "sizeX": 24,
+        "sizeY": 6,
+        "row": 0,
+        "col": 0
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Giám sát",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "bc943eef-0633-5b9a-9fac-a0beccb0f5ea": {
+                "row": 0,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 6
+              }
+            },
+            "gridSettings": {
+              "columns": 24,
+              "backgroundColor": "#f4f6f3",
+              "margin": 8
+            }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "0e258802-adc2-5d07-853c-2d0879be2512": {
+        "id": "0e258802-adc2-5d07-853c-2d0879be2512",
+        "alias": "Room telemetry",
+        "filter": {
+          "type": "entityName",
+          "entityType": "DEVICE",
+          "entityNameFilter": "ROOM-SENSOR",
+          "resolveMultiple": false
+        }
+      }
+    },
+    "timewindow": {
+      "displayValue": "",
+      "realtime": {
+        "timewindowMs": 600000
+      },
+      "aggregation": {
+        "type": "AVG",
+        "limit": 200
+      }
+    },
+    "settings": {},
+    "filters": {}
+  }
+}

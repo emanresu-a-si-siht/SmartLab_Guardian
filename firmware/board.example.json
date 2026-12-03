@@ -1,0 +1,22 @@
+{
+  "role": "controller",
+  "ssid": "",
+  "wifiPassword": "",
+  "channel": 6,
+  "peerMac": "",
+  "radioKeyHex": "",
+  "lanKey": "",
+  "otaKey": "",
+  "sda": 11,
+  "scl": 12,
+  "lightAdc": 1,
+  "pir": 8,
+  "lightDark": 1000,
+  "lightBright": 55000,
+  "lightPin": 48,
+  "fanPin": 10,
+  "servoPin": 17,
+  "alarmPixel": 45,
+  "servoClosedUs": 1000,
+  "servoOpenUs": 1500
+}

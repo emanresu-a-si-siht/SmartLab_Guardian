@@ -1,0 +1,3 @@
+PASS | 31, 32, 29, null, 27, 31 °C | [["SLG_HIGH_TEMP","Created"],["SLG_HIGH_TEMP","notification_expected"],["SLG_HIGH_TEMP","Updated"],["SLG_HIGH_TEMP","Cleared"],["SLG_HIGH_TEMP","Created"],["SLG_HIGH_TEMP","notification_expected"]]
+PASS | Other origin and attribute-only messages ignored
+PASS | Intrusion and RF-offline create/update/clear. No live notification delivery tested.

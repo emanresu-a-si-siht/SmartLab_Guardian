@@ -1,0 +1,13 @@
+{
+  "nodes": {
+    "SLG-Sensor": "http://192.168.1.41",
+    "SLG-Control": "http://192.168.1.42"
+  },
+  "mqtt": {
+    "host": "app.coreiot.io",
+    "port": 8883,
+    "tls": true
+  },
+  "pollSeconds": 1,
+  "cloudPeriodSeconds": 3
+}

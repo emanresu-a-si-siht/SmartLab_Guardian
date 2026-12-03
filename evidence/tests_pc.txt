@@ -1,0 +1,50 @@
+test_100_unique_sequences_with_10_lost_acks (test_controller.LogicTests.test_100_unique_sequences_with_10_lost_acks) ... ok
+test_alarm_ack_and_repeat (test_controller.LogicTests.test_alarm_ack_and_repeat) ... ok
+test_bad_frames (test_controller.LogicTests.test_bad_frames) ... ok
+test_duplicate_does_not_refresh_or_reapply (test_controller.LogicTests.test_duplicate_does_not_refresh_or_reapply) ... ok
+test_hysteresis (test_controller.LogicTests.test_hysteresis) ... ok
+test_invalid_dht_preserves_light (test_controller.LogicTests.test_invalid_dht_preserves_light) ... ok
+test_light_hold_and_thresholds (test_controller.LogicTests.test_light_hold_and_thresholds) ... ok
+test_manual_validates_type_freshness_mode (test_controller.LogicTests.test_manual_validates_type_freshness_mode) ... ok
+test_safe_boot (test_controller.LogicTests.test_safe_boot) ... ok
+test_sequence_wrap_reboot_retired_boot (test_controller.LogicTests.test_sequence_wrap_reboot_retired_boot) ... ok
+test_service_locks_outputs (test_controller.LogicTests.test_service_locks_outputs) ... ok
+test_timeout_at_exact_boundary_and_recovery (test_controller.LogicTests.test_timeout_at_exact_boundary_and_recovery) ... ok
+test_unacked_alarm_remains_after_motion_ends (test_controller.LogicTests.test_unacked_alarm_remains_after_motion_ends) ... ok
+test_corrupt_truncated_and_wrong_chip_never_select (test_controller.OTATests.test_corrupt_truncated_and_wrong_chip_never_select) ... ok
+test_manifest_matches_standard_library (test_controller.OTATests.test_manifest_matches_standard_library) ... ok
+test_ota_selects_only_verified_complete_image (test_controller.OTATests.test_ota_selects_only_verified_complete_image) ... ok
+test_platformio_partition_layout (test_controller.OTATests.test_platformio_partition_layout) ... ok
+test_signature_version_and_size_rejections (test_controller.OTATests.test_signature_version_and_size_rejections) ... ok
+test_dht20_decode_and_bad_crc (test_controller.SensorTests.test_dht20_decode_and_bad_crc) ... ok
+test_outputs_match_reference (test_native_rules.NativeRules.test_outputs_match_reference) ... ok
+test_https_assignment_to_lan_and_postboot_version (test_ota_transport.OTATransport.test_https_assignment_to_lan_and_postboot_version) ... DOWNLOADING
+DOWNLOADED
+VERIFIED
+UPDATING
+UPDATED
+ok
+test_release_image (test_ota_transport.OTATransport.test_release_image) ... DOWNLOADING
+DOWNLOADED
+VERIFIED
+UPDATING
+UPDATED
+ok
+test_ai_missing_and_two_regimes (test_stack.AssetTests.test_ai_missing_and_two_regimes) ... ok
+test_rulechain_indices_and_alarm_pairs (test_stack.AssetTests.test_rulechain_indices_and_alarm_pairs) ... ok
+test_template_compiles_and_references_resolve (test_stack.AssetTests.test_template_compiles_and_references_resolve) ... ok
+test_desired_attribute_acknowledged (test_stack.Integration.test_desired_attribute_acknowledged) ... ok
+test_disconnect_reannounce_and_reconnect (test_stack.Integration.test_disconnect_reannounce_and_reconnect) ... MQTT disconnected (IncompleteReadError)
+ok
+test_gateway_presence_and_telemetry_for_both_children (test_stack.Integration.test_gateway_presence_and_telemetry_for_both_children) ... ok
+test_http_dashboard_and_device_auth (test_stack.Integration.test_http_dashboard_and_device_auth) ... ok
+test_missing_dht_not_sent_as_zero (test_stack.Integration.test_missing_dht_not_sent_as_zero) ... ok
+test_repeated_cloud_request_preserves_first_outcome (test_stack.Integration.test_repeated_cloud_request_preserves_first_outcome) ... ok
+test_served_pages_and_assets (test_stack.Integration.test_served_pages_and_assets) ... ok
+test_store_persistence_ack_and_no_duplicates (test_stack.Integration.test_store_persistence_ack_and_no_duplicates) ... ok
+test_two_device_rpc_applied_and_rejected (test_stack.Integration.test_two_device_rpc_applied_and_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 9.143s
+
+OK

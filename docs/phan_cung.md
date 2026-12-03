@@ -1,0 +1,51 @@
+# Lắp và chạy hai Yolo UNO
+
+## Chuẩn bị
+
+Hai Yolo UNO ESP32-S3, hai cáp USB dữ liệu, DHT20, module ánh sáng analog, PIR, module quạt có driver nhận logic 3,3 V, servo và nguồn tải phù hợp. Dùng LED đơn và NeoPixel tích hợp trên Control. PC và hai bo cùng mạng 2,4 GHz, router cố định kênh (mặc định 6), tắt AP/client isolation. Ví dụ OTA đã chọn biến thể Yolo UNO có flash ít nhất 8 MiB theo cấu hình flash của template Yolo UNO, chẳng hạn module ghi N16R8. Đọc chữ in trên module và dung lượng do esptool báo trước khi chọn ảnh firmware.
+
+| Nút | Tín hiệu | GPIO SoC trong cấu hình mẫu | Kiểm tra khi lắp |
+| --- | --- | ---: | --- |
+| Sensor | SDA / SCL của DHT20 | 11 / 12 | Quét I²C ở 100 kHz, địa chỉ 0x38. Cấp theo module dùng logic 3,3 V. |
+| Sensor | Ánh sáng ADC / PIR | 1 / 8 | Điện áp tín hiệu về ESP32 trong miền 3,3 V. Đo ADC khi tối và khi sáng để điền hai đầu mút. |
+| Control | LED trạng thái / NeoPixel báo động | 48 / 45 | Kiểm tra LED đơn và LED màu của phiên bản bo. |
+| Control | IN của module driver quạt | 10 | Driver kích mức cao. Cấp tải qua driver đúng dòng định mức. |
+| Control | Tín hiệu PWM servo | 17 | PWM 50 Hz, bắt đầu 1000–1500 µs. Căn lại hai vị trí theo cơ cấu. |
+
+Các số là GPIO của SoC trong `board.example.json`. Tra sơ đồ chân đúng phiên bản Yolo UNO và lần dây SIG tới GPIO này, hoặc sửa số ở từng tệp cấu hình. Không diễn giải Dn trên đầu Grove thành GPIOn. Tắt nguồn khi cắm dây. Nối chung mass nguồn điều khiển với driver/servo. Chỉ dùng tải mô hình thấp áp. Hướng tham chiếu cho bo và ESP32-S3 có trong tài liệu [1], [8] của báo cáo.
+
+## Build và nạp bằng PlatformIO
+
+Mở thư mục SmartLab_Guardian có platformio.ini trong VS Code và dùng PlatformIO Core CLI. Theo bài hướng dẫn VS Code và LAB2, dự án dùng template Yolo UNO (ESP32-S3), Arduino C++ và FreeRTOS. LAB3 hướng dẫn nối DHT20 qua SDA11/SCL12. WebServer và LAB1 CoreIOT cung cấp mẫu đọc trạng thái và điều khiển qua mạng.
+
+```sh
+pio run -e sensor -e control -e control_ota
+pio device list
+pio run -e sensor -t upload --upload-port COM5
+pio run -e control -t upload --upload-port COM6
+pio device monitor -p COM5 -b 115200
+```
+
+Thay cổng theo máy. Sao lưu các tệp trên bo trước khi chuyển từ MicroPython. Sau khi nạp, gửi dòng `SLG INFO` qua Serial Monitor ở từng bo để lấy MAC STA. Đóng Serial Monitor trước khi cấp cấu hình. Cài pySerial trên PC bằng `python -m pip install pyserial`. Cấu hình ghi vào NVS và được giữ qua OTA.
+
+## Cấu hình và nạp ứng dụng
+
+Thay hai địa chỉ ví dụ bằng MAC STA đã đọc. Lệnh cấp khóa hỏi mật khẩu Wi-Fi trong terminal và lưu tệp riêng vào `runtime/keys`. Trước khi nạp, chỉnh GPIO, mốc sáng/tối và hai độ rộng xung servo trong các tệp của từng bo.
+
+```sh
+python -m tools.provision --ssid TEN_WIFI --sensor-mac 02:11:22:33:44:51 --controller-mac 02:11:22:33:44:52 --channel 6
+python -m tools.deploy_node --port COM5 --board runtime/keys/sensor.json
+python -m tools.deploy_node --port COM6 --board runtime/keys/controller.json
+```
+
+Xem console `pio device monitor -p COM5 -b 115200` hoặc bảng DHCP của router để lấy IP. Log Wi-Fi in IP khi đã nối. Sao chép `gateway/config.example.json` thành `runtime/gateway.json`, thay hai URL thật. Mở `http://IP_CONTROL/` trong LAN, nhập `lanKey` của Control để thao tác T07. Giao diện trên PC tại cổng 8765 dùng địa chỉ loopback. Đặt chỗ DHCP cho 2 MAC để IP không đổi sau reboot.
+
+## Thử độc lập tại bàn
+
+Che và chiếu sáng module rồi đọc `lightRaw16` để ghi `lightDark`, `lightBright`. Hai giá trị có thể tăng hoặc giảm tùy module. Chạy AUTO với kịch bản tối + PIR cho đèn, tăng/giảm nhiệt độ quanh 30/28 °C cho quạt và cửa gió. Thay đổi ngưỡng thử phải ghi vào biên bản. Với SECURITY, thử một cạnh PIR, xác nhận khi PIR còn cao rồi chờ PIR hạ. Ngắt WAN, giữ router hoạt động để phân biệt đường ESP-NOW/LAN và cloud. Tắt Sensor trên 10 giây để kiểm tra trạng thái an toàn trên Control.
+
+```sh
+python -m tools.field_capture --config runtime/gateway.json --secrets runtime/keys/gateway-secrets.json --seconds 240 --out runtime/field_run_01.csv
+```
+
+Với cùng bootId và chu kỳ 2 giây, lấy hiệu hai bộ đếm acked/sent sau ít nhất 100 seq đã kết thúc. Loại lượt đang chờ ACK ở ranh giới đo, giữ log Serial gốc. Đo độ trễ cơ cấu từ khung hình video hoặc máy phân tích logic. Cột hostHttpMs chỉ đo thời gian đọc HTTP.

@@ -1,0 +1,19 @@
+{
+  "purpose": "Phiếu cấu hình Notification Center trên tenant, các ID người nhận do tenant cấp.",
+  "name": "SmartLab • Vượt ngưỡng nhiệt độ",
+  "trigger": "Alarm",
+  "triggerOn": [
+    "Created"
+  ],
+  "alarmTypes": [
+    "SLG_HIGH_TEMP"
+  ],
+  "alarmSeverities": [
+    "MAJOR"
+  ],
+  "delivery": "Web",
+  "recipient": "Nhóm người dùng quản trị phòng được chỉ định trong tenant",
+  "subject": "SmartLab | Nhiệt độ cao",
+  "body": "Phòng được giám sát đã vượt ngưỡng 30 °C. Mở alarm để xem giá trị nhiệt độ và thiết bị nguồn.",
+  "verify": "31 → 32 → 29 → 27 → 31 °C, kỳ vọng hai notification mới và một lần clear trước lần mở thứ hai."
+}

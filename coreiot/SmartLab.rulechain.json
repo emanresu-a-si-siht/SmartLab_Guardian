@@ -1,0 +1,297 @@
+{
+  "ruleChain": {
+    "name": "SmartLab Guardian · Alarms",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": false,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "SLG-Sensor and SLG-Control alarm lifecycle"
+    }
+  },
+  "metadata": {
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "SmartLab telemetry",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msgType === 'POST_TELEMETRY_REQUEST' && ((metadata.deviceName === 'SLG-Sensor' && msg.role === 'sensor') || (metadata.deviceName === 'SLG-Control' && msg.role === 'controller'));",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 80,
+          "layoutY": 260
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Mở SLG_HIGH_TEMP",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.role === 'sensor' && msg.dhtValid === true && typeof msg.temperature === 'number' && msg.temperature >= 30;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 340,
+          "layoutY": 70
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Đóng SLG_HIGH_TEMP",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.role === 'sensor' && msg.dhtValid === true && typeof msg.temperature === 'number' && msg.temperature <= 28;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 340,
+          "layoutY": 155
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Tạo hoặc cập nhật SLG_HIGH_TEMP",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "SLG_HIGH_TEMP",
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {source: metadata.deviceName, temperature: msg.temperature, mode: msg.mode, sensorOnline: msg.sensorOnline};",
+          "alarmDetailsBuildTbel": "",
+          "severity": "MAJOR",
+          "propagate": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "propagateRelationTypes": []
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 680,
+          "layoutY": 70
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Xóa trạng thái SLG_HIGH_TEMP",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "SLG_HIGH_TEMP",
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {source: metadata.deviceName, temperature: msg.temperature, mode: msg.mode, sensorOnline: msg.sensorOnline};",
+          "alarmDetailsBuildTbel": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 680,
+          "layoutY": 155
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Mở SLG_INTRUSION",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.role === 'controller' && msg.alarmActive === true;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 340,
+          "layoutY": 270
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Đóng SLG_INTRUSION",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.role === 'controller' && msg.alarmActive === false;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 340,
+          "layoutY": 355
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Tạo hoặc cập nhật SLG_INTRUSION",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "SLG_INTRUSION",
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {source: metadata.deviceName, temperature: msg.temperature, mode: msg.mode, sensorOnline: msg.sensorOnline};",
+          "alarmDetailsBuildTbel": "",
+          "severity": "CRITICAL",
+          "propagate": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "propagateRelationTypes": []
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 680,
+          "layoutY": 270
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Xóa trạng thái SLG_INTRUSION",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "SLG_INTRUSION",
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {source: metadata.deviceName, temperature: msg.temperature, mode: msg.mode, sensorOnline: msg.sensorOnline};",
+          "alarmDetailsBuildTbel": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 680,
+          "layoutY": 355
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Mở SLG_RF_OFFLINE",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.role === 'controller' && msg.sensorOnline === false;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 340,
+          "layoutY": 470
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Đóng SLG_RF_OFFLINE",
+        "debugMode": false,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "return msg.role === 'controller' && msg.sensorOnline === true;",
+          "tbelScript": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 340,
+          "layoutY": 555
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Tạo hoặc cập nhật SLG_RF_OFFLINE",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "SLG_RF_OFFLINE",
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {source: metadata.deviceName, temperature: msg.temperature, mode: msg.mode, sensorOnline: msg.sensorOnline};",
+          "alarmDetailsBuildTbel": "",
+          "severity": "WARNING",
+          "propagate": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "propagateRelationTypes": []
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 680,
+          "layoutY": 470
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Xóa trạng thái SLG_RF_OFFLINE",
+        "debugMode": false,
+        "configuration": {
+          "alarmType": "SLG_RF_OFFLINE",
+          "scriptLang": "JS",
+          "alarmDetailsBuildJs": "return {source: metadata.deviceName, temperature: msg.temperature, mode: msg.mode, sensorOnline: msg.sensorOnline};",
+          "alarmDetailsBuildTbel": ""
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 680,
+          "layoutY": 555
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
+        "type": "True"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 3,
+        "type": "True"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 4,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 5,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 6,
+        "type": "True"
+      },
+      {
+        "fromIndex": 5,
+        "toIndex": 7,
+        "type": "True"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 8,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 9,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 10,
+        "type": "True"
+      },
+      {
+        "fromIndex": 9,
+        "toIndex": 11,
+        "type": "True"
+      },
+      {
+        "fromIndex": 10,
+        "toIndex": 12,
+        "type": "True"
+      }
+    ],
+    "ruleChainConnections": []
+  }
+}

@@ -1,0 +1,14 @@
+runtime/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+board.json
+gateway-secrets.json
+*.sqlite*
+.DS_Store
+depot/
+tai_lieu_goc/
+
+.pio/
+.vscode/
