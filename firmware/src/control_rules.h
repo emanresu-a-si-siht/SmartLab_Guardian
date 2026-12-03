@@ -13,3 +13,26 @@ inline void automaticOutputs(int16_t temperature, unsigned brightness, bool rece
     else if (brightness <= 30)
         light = true;
 }
+
+// Packed 0xRRGGBB colors, as accepted by Adafruit_NeoPixel.
+struct IndicatorColors {
+    uint32_t room, onboard;
+};
+
+inline IndicatorColors indicatorColors(bool security, bool light, bool alarm,
+                                       bool acknowledged, bool maintenance, uint64_t ms) {
+    if (maintenance)
+        return {0, 0};
+    IndicatorColors colors = {light && !security ? 0x202020u : 0u, 0u};
+    if (!alarm)
+        return colors;
+
+    // Shared clock phase: 500 ms on, 500 ms off, without blocking the loop.
+    const bool visible = acknowledged || (ms / 500u) % 2u == 0u;
+    if (visible) {
+        colors.onboard = acknowledged ? 0x602000u : 0x600000u;
+        if (security)
+            colors.room = acknowledged ? 0x301000u : 0x300000u;
+    }
+    return colors;
+}

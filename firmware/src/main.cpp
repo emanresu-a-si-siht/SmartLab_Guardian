@@ -17,11 +17,11 @@
 #include <algorithm>
 
 #ifdef OTA_RELEASE
-#define VERSION "1.2.0"
+#define VERSION "1.2.1"
 #elif SENSOR
 #define VERSION "1.0.0"
 #else
-#define VERSION "1.0.1"
+#define VERSION "1.0.2"
 #endif
 const char *role = SENSOR ? "sensor" : "controller";
 static const char imageTag[] = "SLG-FW1|"
@@ -78,16 +78,17 @@ void tick() {
                          light, vent);
     }
     digitalWrite(cfg["fanPin"].as<int>(), fan);
-    const uint32_t roomColor = light ? roomPixel.Color(32, 32, 32) : 0;
-    if (roomPixel.getPixelColor(0) != roomColor) {
-        roomPixel.fill(roomColor);
+    // Alarm is a visual override only; lightOn remains the room-light command.
+    const auto colors = indicatorColors(mode == "SECURITY", light, alarmLatched,
+                                        acknowledged, maintenance, nowMs());
+    if (roomPixel.getPixelColor(0) != colors.room) {
+        roomPixel.fill(colors.room);
         roomPixel.show();
     }
     int us = cfg[vent ? "servoOpenUs" : "servoClosedUs"];
     ledcWrite(0, uint32_t(us) * 16383 / 20000);
-    uint32_t color = alarmLatched && !maintenance ? pixel.Color(25, acknowledged ? 10 : 0, 0) : 0;
-    if (pixel.getPixelColor(0) != color) {
-        pixel.setPixelColor(0, color);
+    if (pixel.getPixelColor(0) != colors.onboard) {
+        pixel.setPixelColor(0, colors.onboard);
         pixel.show();
     }
 }
