@@ -13,10 +13,14 @@
   "pir": 8,
   "lightDark": 1000,
   "lightBright": 55000,
-  "lightPin": 48,
+  "roomPixelPin": 18,
   "fanPin": 10,
   "servoPin": 17,
   "alarmPixel": 45,
+  "lcdEnabled": true,
+  "lcdSda": 11,
+  "lcdScl": 12,
+  "lcdAddress": 0,
   "servoClosedUs": 1000,
   "servoOpenUs": 1500
 }

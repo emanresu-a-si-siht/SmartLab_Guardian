@@ -86,9 +86,10 @@ Bắt đầu khi Sensor có số đo hợp lệ ≤ 28 °C và alarm nhiệt đ�
 
 ## T14 OTA qua CoreIOT
 
-1. Gửi `getState` tới Control, ghi `state.firmwareVersion` và `state.bootPartition`. Kịch bản mẫu nâng từ `1.0.0` lên `1.1.0`. Hai phân vùng ứng dụng trong [bảng phân vùng](../firmware/partitions.csv) mang tên `ota_0` và `ota_1`. Sau khi cập nhật, đối chiếu phân vùng mới với giá trị thực đọc trước khi nạp.
-2. Trong OTA updates trên CoreIOT, tạo firmware package có title chính xác `SmartLab-PlatformIO-Control`, version `1.1.0`, checksum SHA256. Ảnh ứng dụng có sẵn tại `firmware/release/control-1.1.0-ota.bin` (778736 byte, SHA256 `cd2cfdc7c21b015c672052946aae3388e977996b71f204b9eab84ae6b7a99d6e`). Nếu tự build bằng `pio run -e control_ota`, chọn `.pio/build/control_ota/firmware.bin` và lấy checksum của chính tệp vừa build. Gán package cho **SLG-Control** với profile tương ứng.
-3. Lấy **device access token của riêng SLG-Control** và đặt vào biến môi trường `SLG_CONTROL_DEVICE_TOKEN` trong terminal chạy OTA. Thay địa chỉ HTTPS bằng địa chỉ tenant và `IP_CONTROL` bằng IP của bo trong lệnh dưới đây. Khi chạy, công cụ tải ảnh từ tenant, kiểm tra ảnh, chuyển qua LAN và đợi Control khởi động lại.
+1. Control đang chạy firmware PlatformIO 1.0.3 (hoặc bản cũ nếu chưa cập nhật) từ slot đang chạy và trả firmwareVersion trong /api/state. Kiểm tra bootPartition qua API. Ghi lại version, boot partition và một RPC thành công.
+2. Trong OTA updates trên CoreIOT, tạo firmware package có title chính xác `SmartLab-PlatformIO-Control`, version `1.2.2`, checksum SHA256. Build `pio run -e control_ota` và chọn `.pio/build/control_ota/firmware.bin`. Tệp `firmware/release/control-1.1.0-ota.bin` là ảnh cũ giữ cho kiểm thử hồi quy, không chứa Tiny RGB; không dùng để demo bản cập nhật. Gán package cho **SLG-Control**, loại thiết bị/profile tương ứng. Không tải ảnh USB gộp vào OTA.
+3. Lấy **device access token của riêng SLG-Control** và đặt vào `SLG_CONTROL_DEVICE_TOKEN`. Chạy công cụ bên dưới từ PC đã cấp khóa. Công cụ lấy thuộc tính và ảnh được gán qua HTTPS của tenant, rồi chuyển ảnh đã xác thực qua LAN và kiểm tra lại phiên bản sau khi bo khởi động. Đây là lệnh bắt đầu một lần cập nhật có chủ đích.
+4. Theo dõi DOWNLOADING, DOWNLOADED, VERIFIED, UPDATING, UPDATED. Ảnh sai chip, sai SHA256/HMAC, thiếu byte hoặc version cũ bị từ chối. Giữ nguồn ổn định, quay việc nạp qua Wi-Fi và thử lại cảm biến, đèn/quạt, RPC sau boot. Nếu thất bại, kiểm tra nguồn, khóa và hai slot OTA, rồi dùng quy trình phục hồi USB trong hướng dẫn phần cứng.
 
 ```sh
 python -m tools.ota_from_coreiot --cloud https://app.coreiot.io --node http://IP_CONTROL --secrets runtime/keys/gateway-secrets.json

@@ -40,3 +40,45 @@ int main(){
             stream = "".join(" ".join(str(int(x)) for x in row)+"\n" for row in cases)
             run = subprocess.run([str(exe)],input=stream,capture_output=True,text=True,check=True)
         self.assertEqual(run.stdout.splitlines(),expected)
+
+    @unittest.skipUnless(shutil.which("g++"), "g++ needed for native indicator test")
+    def test_security_indicator_colors(self):
+        code = """
+#include "control_rules.h"
+#include <cassert>
+
+void check(bool security, bool light, bool alarm, bool ack, bool maintenance,
+           uint64_t ms, uint32_t room, uint32_t onboard) {
+    auto c = indicatorColors(security, light, alarm, ack, maintenance, ms);
+    assert(c.room == room);
+    assert(c.onboard == onboard);
+}
+
+int main() {
+    // SECURITY idle and both blink phases, including phase boundaries.
+    check(true, false, false, false, false, 0, 0, 0);
+    check(true, false, true, false, false, 0, 0x300000, 0x600000);
+    check(true, false, true, false, false, 499, 0x300000, 0x600000);
+    check(true, false, true, false, false, 500, 0, 0);
+    check(true, false, true, false, false, 999, 0, 0);
+    check(true, false, true, false, false, 1000, 0x300000, 0x600000);
+    // Acknowledged alarm is steady orange, cleared alarm is dark.
+    check(true, false, true, true, false, 0, 0x301000, 0x602000);
+    check(true, false, true, true, false, 750, 0x301000, 0x602000);
+    check(true, false, false, false, false, 750, 0, 0);
+    // AUTO/MANUAL keep the white room light, even if an alarm is still latched.
+    check(false, true, false, false, false, 0, 0x202020, 0);
+    check(false, false, false, false, false, 0, 0, 0);
+    check(false, true, true, false, false, 0, 0x202020, 0x600000);
+    check(false, true, true, false, false, 500, 0x202020, 0);
+    // Maintenance suppresses both indicators.
+    check(true, false, true, false, true, 0, 0, 0);
+    check(false, true, true, true, true, 0, 0, 0);
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "indicators"
+            subprocess.run(["g++", "-std=c++11", "-I", str(ROOT / "firmware/src"),
+                            "-x", "c++", "-", "-o", str(exe)],
+                           input=code, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
