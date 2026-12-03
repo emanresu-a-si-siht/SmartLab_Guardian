@@ -40,12 +40,16 @@ function updateControls() {
   for (const button of actuators) {
     const on = state[button.id];
     button.setAttribute("aria-pressed", on == null ? "mixed" : String(on));
-    button.disabled = !ready || sending || !state.sensorOnline || state.mode !== "MANUAL" || on == null;
+    button.disabled = !ready || sending || (!state.sensorOnline && state.manualOfflineSupported !== true) || state.mode !== "MANUAL" || on == null;
     button.firstElementChild.textContent = on == null ? "—" : button.id === "ventOpen" ? (on ? "Mở" : "Đóng") : (on ? "Bật" : "Tắt");
   }
   byId("controlHint").textContent = !reachable ? "Chờ kết nối với gateway." : !node.online ? "Bo Control đang ngoại tuyến."
-    : state.maintenance ? "Bo đang bảo trì." : !state.sensorOnline ? "Chờ dữ liệu ESP-NOW từ Sensor."
-    : state.mode === "MANUAL" ? "Có thể điều khiển đèn, quạt và cửa gió." : "Chọn MANUAL để điều khiển từng thiết bị.";
+    : state.maintenance ? "Bo đang bảo trì." : !state.sensorOnline
+      ? state.manualOfflineSupported !== true ? "Mất Sensor; firmware hiện tại khóa điều khiển tải."
+        : state.mode === "MANUAL" ? "Mất Sensor · MANUAL độc lập; điều khiển tải vẫn khả dụng."
+        : state.mode === "SECURITY" ? "Mất Sensor · không thể phát hiện xâm nhập mới."
+        : "Mất Sensor · AUTO đưa tải về an toàn; có thể chọn MANUAL."
+      : state.mode === "MANUAL" ? "Có thể điều khiển đèn, quạt và cửa gió." : "Chọn MANUAL để điều khiển từng thiết bị.";
   byId("alarm").disabled = !ready || sending || !state.alarmActive || state.alarmAcknowledged;
   const benchReady = reachable && snapshot?.source === "bench" && !sending;
   byId("apply").disabled = byId("scene").disabled = !benchReady;

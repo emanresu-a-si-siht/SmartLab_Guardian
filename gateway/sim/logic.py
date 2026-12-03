@@ -74,10 +74,12 @@ class Controller:
         return self.last is not None and ticks_diff(now, self.last) < TIMEOUT
 
     def tick(self, now):
-        if self.service or not self.online(now):
-            self._off()
+        fresh = self.online(now)
+        if self.service or not fresh:
             self.last_motion = None
             self.motion = False
+        if self.service or (self.mode != "MANUAL" and not fresh):
+            self._off()
         elif self.mode == "AUTO":
             if self.temp is None or self.temp <= 28:
                 self.fan = False
@@ -105,8 +107,8 @@ class Controller:
                 if value == "SECURITY" and self.online(now) and self.motion:
                     self.alarm, self.acknowledged = True, False
         elif method in ("setLight", "setFan", "setVent") and type(value) is bool:
-            if self.mode != "MANUAL" or not self.online(now):
-                raise ValueError("requires_MANUAL_and_fresh_sensor")
+            if self.mode != "MANUAL":
+                raise ValueError("requires_MANUAL")
             if method == "setLight":
                 self.light = value
             elif method == "setFan":
@@ -128,7 +130,7 @@ class Controller:
         fresh = self.online(now)
         return dict(mode=self.mode, lightOn=self.light, fanOn=self.fan, ventOpen=self.vent,
                     alarmActive=self.alarm, alarmAcknowledged=self.acknowledged,
-                    sensorOnline=fresh, sensorAgeMs=None if self.last is None else ticks_diff(now, self.last),
+                    sensorOnline=fresh, manualOfflineSupported=True, sensorAgeMs=None if self.last is None else ticks_diff(now, self.last),
                     temperature=self.temp if fresh else None, humidity=self.rh if fresh else None,
                     lightPercent=self.light_pct if fresh else None, motion=self.motion if fresh else None,
                     bootId=self.boot, seq=self.seq, received=self.accepted, duplicates=self.duplicates,
