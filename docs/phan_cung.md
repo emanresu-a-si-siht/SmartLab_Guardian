@@ -65,6 +65,28 @@ Tắt nguồn, cắm LCD OhStem vào I2C1 của Control (SDA GPIO11/SCL GPIO12).
 - Nạp riêng `control` qua USB, giữ nguyên NVS và Sensor. Kiểm tra Serial có LCD online at 0x21 (hoặc địa chỉ đã dò). Nếu có đèn nền nhưng không có chữ, chỉnh biến trở CONTRAST; kiểm tra dây, địa chỉ và loại backpack. Nếu không có LCD, các chức năng cũ vẫn phải chạy.
 - Kiểm thử cả ba mode, báo động/ACK/clear, mất Sensor >10 s, mất LCD (ngắt nguồn trước khi tháo dây), kiểm tra lại HTTP/ACK và Tiny RGB. Chỉ nghiệm thu khi LCD thật hiển thị đúng.
 
+## IR Remote (Control 1.0.4 / OTA 1.2.3)
+
+Ngắt nguồn Controller trước khi cắm mắt thu IR OhStem 3,3 V vào D3–D4, dùng tín hiệu D3 (mặc định GPIO6, kiểm tra đúng sơ đồ bo). Tham khảo https://wiki.ohstem.vn/yolo_uno/yolo_uno_khoi_lenh/cam_bien/ir. Không nhầm với PIR trên Sensor. Dùng Arduino-IRremote 4.4.1, chỉ nhận tín hiệu, không dùng LED feedback. Cấu hình cũ mặc định bật bộ thu, có thể đặt irEnabled=false hoặc irPin theo GPIO thực tế trong controller.json rồi deploy lại.
+
+Sau khi nạp Control và mở Serial Monitor 115200, nhấn một nút để thấy IR RX protocol=... address=... command=.... Không tự gán mã phím chưa xác minh; mặc định phím chưa học không điều khiển gì.
+
+Gõ lần lượt lệnh dưới đây (Enter) rồi nhấn đúng một nút remote trong 15 giây. Chờ IR SAVED trước khi học phím khác.
+
+| Lệnh USB | Chức năng |
+| --- | --- |
+| SLG IR LEARN 1 | AUTO |
+| SLG IR LEARN 2 | MANUAL |
+| SLG IR LEARN 3 | SECURITY |
+| SLG IR LEARN 4 | Đảo trạng thái đèn |
+| SLG IR LEARN 5 | Đảo trạng thái quạt |
+| SLG IR LEARN 6 | Đảo trạng thái cửa gió |
+| SLG IR LEARN 7 | Xác nhận báo động |
+
+SLG IR LIST xem các phím, SLG IR CANCEL hủy học, SLG IR CLEAR xóa toàn bộ bảng phím. Bảng lưu riêng NVS slg-ir, giữ qua reset và OTA; không cấp lại khóa. Không cho một mã dùng nhiều chức năng. Khi học phím không thực thi lệnh; bỏ repeat và frame lỗi. Sau khi học, IR gọi cùng command() như Webserver: lệnh tải chỉ hợp lệ trong MANUAL khi Sensor online, bảo trì từ chối; ACK giữ nguyên logic chốt. Kiểm tra từng nút, giữ nút, phím lạ, mất Sensor, reset và đồng bộ LCD/Webserver. Chú ý remote IR không có xác thực mật mã; chỉ dùng mô hình demo tin cậy, không dùng làm khóa an ninh thật. Không thử quạt nếu driver chưa được kiểm chứng.
+
+Nếu Serial Monitor không gửi newline, dùng pio device monitor -p COM12 -b 115200 --eol LF --echo. Không có tín hiệu: kiểm tra pin remote, hướng mắt thu, dây, GPIO và log IR ready. Không xóa NVS để sửa lỗi IR.
+
 ## Thử độc lập tại bàn
 
 Che và chiếu sáng module rồi đọc `lightRaw16` để ghi `lightDark`, `lightBright`. Hai giá trị có thể tăng hoặc giảm tùy module. Chạy AUTO với kịch bản tối + PIR cho đèn, tăng/giảm nhiệt độ quanh 30/28 °C cho quạt và cửa gió. Thay đổi ngưỡng thử phải ghi vào biên bản. Với SECURITY, thử một cạnh PIR, xác nhận khi PIR còn cao rồi chờ PIR hạ. Ngắt WAN, giữ router hoạt động để phân biệt đường ESP-NOW/LAN và cloud. Tắt Sensor trên 10 giây để kiểm tra trạng thái an toàn trên Control.

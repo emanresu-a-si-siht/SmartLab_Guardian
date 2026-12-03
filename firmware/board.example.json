@@ -21,6 +21,8 @@
   "lcdSda": 11,
   "lcdScl": 12,
   "lcdAddress": 0,
+  "irEnabled": true,
+  "irPin": 6,
   "servoClosedUs": 1000,
   "servoOpenUs": 1500
 }
