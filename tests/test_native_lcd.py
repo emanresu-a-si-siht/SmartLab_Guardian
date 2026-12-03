@@ -43,6 +43,10 @@ int main() {
           "SECURITY ALARM","SENSOR OFFLINE");
     check(formatLcd("AUTO",false,false,false,false,3100,6900,53,false,false,false,0),
           "AUTO","SENSOR OFFLINE");
+    check(formatLcd("MANUAL",false,false,false,false,3100,6900,53,true,false,true,0),
+          "MANUAL OFFLINE","LED:1 F:0 V:1");
+    check(formatLcd("SECURITY",false,false,false,false,3100,6900,53,false,false,false,0),
+          "SECURITY","SENSOR OFFLINE");
     check(formatLcd("SECURITY",true,true,true,false,3100,6900,53,false,false,false,0),
           "SECURITY","OTA / MAINT");
 }

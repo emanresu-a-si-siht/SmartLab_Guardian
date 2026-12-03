@@ -61,7 +61,7 @@ Không đổi chân GPIO hay cấu hình NVS cho thay đổi này. Kiểm thử 
 Tắt nguồn, cắm LCD OhStem vào I2C1 của Control (SDA GPIO11/SCL GPIO12). Kiểm tra module 3,3 V; với backpack 5 V có pull-up lên 5 V cần chuyển mức phù hợp, không đưa 5 V vào GPIO ESP32. [Hướng dẫn OhStem](https://wiki.ohstem.vn/yolo_uno/yolo_uno_khoi_lenh/hien_thi/lcd_1602).
 
 - Cấu hình cũ tự bật LCD với `lcdAddress=0` (dò 0x21, 0x27, 0x3F theo thứ tự). Chỉ dùng một LCD trên bus này, hoặc đặt địa chỉ 7 bit cụ thể trong `runtime/keys/controller.json` (33 = 0x21, 39 = 0x27, 63 = 0x3F), sau đó deploy lại cấu hình. `lcdSda`, `lcdScl` mặc định 11/12, `lcdEnabled=false` tắt tính năng. Driver dành cho PCF8574 với sơ đồ chân RS=P0, RW=P1, EN=P2, BL=P3, D4..D7=P4..P7.
-- LCD không làm thay đổi ESP-NOW, RPC hay logic AUTO/MANUAL/SECURITY. Cập nhật tối đa mỗi 250 ms, chỉ ghi hàng thay đổi; giao tiếp ngoài khóa trạng thái, có timeout và thử lại sau 5 s nếu mất LCD. AUTO luân phiên số đo và trạng thái tải mỗi 3 giây; MANUAL hiển thị LED/F/V (1 bật/mở, 0 tắt/đóng); SECURITY hiển thị ROOM SECURE, INTRUDER ALERT! hoặc ACK - WAIT PIR. Mất Sensor hiển thị SENSOR OFFLINE, lỗi DHT20 hiển thị T:-- / H:--; bảo trì hiển thị OTA / MAINT.
+- LCD không làm thay đổi ESP-NOW, RPC hay logic AUTO/MANUAL/SECURITY. Cập nhật tối đa mỗi 250 ms, chỉ ghi hàng thay đổi; giao tiếp ngoài khóa trạng thái, có timeout và thử lại sau 5 s nếu mất LCD. AUTO luân phiên số đo và trạng thái tải mỗi 3 giây; MANUAL hiển thị LED/F/V (1 bật/mở, 0 tắt/đóng); SECURITY hiển thị ROOM SECURE, INTRUDER ALERT! hoặc ACK - WAIT PIR. Mất Sensor hiển thị SENSOR OFFLINE, riêng MANUAL từ 1.0.5 hiển thị MANUAL OFFLINE và trạng thái tải nếu không có báo động đang chốt; lỗi DHT20 hiển thị T:-- / H:--; bảo trì hiển thị OTA / MAINT.
 - Nạp riêng `control` qua USB, giữ nguyên NVS và Sensor. Kiểm tra Serial có LCD online at 0x21 (hoặc địa chỉ đã dò). Nếu có đèn nền nhưng không có chữ, chỉnh biến trở CONTRAST; kiểm tra dây, địa chỉ và loại backpack. Nếu không có LCD, các chức năng cũ vẫn phải chạy.
 - Kiểm thử cả ba mode, báo động/ACK/clear, mất Sensor >10 s, mất LCD (ngắt nguồn trước khi tháo dây), kiểm tra lại HTTP/ACK và Tiny RGB. Chỉ nghiệm thu khi LCD thật hiển thị đúng.
 
@@ -83,9 +83,16 @@ Gõ lần lượt lệnh dưới đây (Enter) rồi nhấn đúng một nút re
 | SLG IR LEARN 6 | Đảo trạng thái cửa gió |
 | SLG IR LEARN 7 | Xác nhận báo động |
 
-SLG IR LIST xem các phím, SLG IR CANCEL hủy học, SLG IR CLEAR xóa toàn bộ bảng phím. Bảng lưu riêng NVS slg-ir, giữ qua reset và OTA; không cấp lại khóa. Không cho một mã dùng nhiều chức năng. Khi học phím không thực thi lệnh; bỏ repeat và frame lỗi. Sau khi học, IR gọi cùng command() như Webserver: lệnh tải chỉ hợp lệ trong MANUAL khi Sensor online, bảo trì từ chối; ACK giữ nguyên logic chốt. Kiểm tra từng nút, giữ nút, phím lạ, mất Sensor, reset và đồng bộ LCD/Webserver. Chú ý remote IR không có xác thực mật mã; chỉ dùng mô hình demo tin cậy, không dùng làm khóa an ninh thật. Không thử quạt nếu driver chưa được kiểm chứng.
+SLG IR LIST xem các phím, SLG IR CANCEL hủy học, SLG IR CLEAR xóa toàn bộ bảng phím. Bảng lưu riêng NVS slg-ir, giữ qua reset và OTA; không cấp lại khóa. Không cho một mã dùng nhiều chức năng. Khi học phím không thực thi lệnh; bỏ repeat và frame lỗi. Sau khi học, IR gọi cùng command() như Webserver: lệnh tải chỉ hợp lệ trong MANUAL (kể cả mất Sensor từ Control 1.0.5), bảo trì từ chối; ACK giữ nguyên logic chốt. Kiểm tra từng nút, giữ nút, phím lạ, mất Sensor, reset và đồng bộ LCD/Webserver. Chú ý remote IR không có xác thực mật mã; chỉ dùng mô hình demo tin cậy, không dùng làm khóa an ninh thật. Không thử quạt nếu driver chưa được kiểm chứng.
 
 Nếu Serial Monitor không gửi newline, dùng pio device monitor -p COM12 -b 115200 --eol LF --echo. Không có tín hiệu: kiểm tra pin remote, hướng mắt thu, dây, GPIO và log IR ready. Không xóa NVS để sửa lỗi IR.
+
+## MANUAL độc lập khi mất Sensor (Control 1.0.5 / OTA 1.2.4)
+
+- Ngắt nguồn riêng Sensor, giữ Control và LAN. Sau 10 giây kể từ mẫu mới cuối, sensorOnline=false, số đo null. AUTO tắt đèn/quạt và đóng cửa gió; SECURITY giữ tải tắt, LED onboard nhấp nháy xanh dương (500 ms sáng/tắt) nếu chưa có báo động chốt. Không tạo báo động xâm nhập giả. Nếu báo động đã chốt, đỏ/cam ưu tiên và không tự xóa khi mất Sensor; chỉ xóa sau ACK và PIR false từ mẫu mới.
+- MANUAL vẫn nhận lệnh tải qua Webserver, IR, gateway local và RPC CoreIOT nếu đường truyền tương ứng còn hoạt động. Giữ trạng thái tải do người dùng chọn khi mất/khôi phục Sensor trong MANUAL; đổi mode vẫn reset tải trước khi áp dụng logic mode mới. Bảo trì OTA luôn khóa tải.
+- Kiểm tra LCD MANUAL OFFLINE và LED/F/V; Dashboard cảnh báo ESP-NOW quá hạn nhưng cho phép nút tải trong MANUAL với firmware hỗ trợ. RF_OFFLINE vẫn ghi SQLite và gửi CoreIOT nếu kết nối. Khi dùng firmware cũ, Dashboard vẫn khóa tải nếu Sensor mất.
+- Test MANUAL lúc khởi động không Sensor, mất Sensor khi tải đang bật, bật/tắt tải sau timeout, nối lại Sensor, chuyển AUTO/SECURITY, ACK và bảo trì. Quan sát phần cứng thật; không thử quạt khi driver chưa được xác minh.
 
 ## Thử độc lập tại bàn
 

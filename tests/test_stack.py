@@ -62,6 +62,28 @@ class Integration(unittest.IsolatedAsyncioTestCase):
                          and self.latest_telemetry(CONTROL).get("fanOn") is True)
         self.assertEqual(self.latest_telemetry(SENSOR)["role"], "sensor")
         self.assertEqual(self.latest_telemetry(CONTROL)["mode"], "MANUAL")
+    async def test_manual_offline_local_and_cloud_rpc(self):
+        from gateway.bench import clock
+        self.bench.choose("loss")
+        self.bench.c.last=clock()-10000
+        await self.until(lambda: self.hub.states.get(CONTROL,{}).get("sensorOnline") is False)
+        self.assertTrue(self.hub.states[CONTROL]["manualOfflineSupported"])
+        self.assertFalse((await self.hub.command(CONTROL,"setLight",True))["ok"])
+        self.assertTrue((await self.hub.command(CONTROL,"setMode","MANUAL"))["ok"])
+        request=lambda msg:asyncio.to_thread(node_request,self.url,"","/api/rpc",msg)
+        st=(await request({"device":CONTROL,"method":"setLight","params":True}))["state"]
+        self.assertTrue(st["lightOn"])
+        self.assertFalse(st["sensorOnline"])
+        self.assertTrue((await self.broker.rpc(CONTROL,"setVent",True))["state"]["ventOpen"])
+        self.assertTrue((await self.broker.rpc(CONTROL,"setFan",True))["state"]["fanOn"])
+        await self.until(lambda:self.latest_telemetry(CONTROL).get("ventOpen") is True
+                         and self.latest_telemetry(CONTROL).get("sensorOnline") is False)
+        self.assertTrue((await self.hub.command(CONTROL,"setMode","SECURITY"))["ok"])
+        self.assertFalse(self.bench.c.light or self.bench.c.fan or self.bench.c.vent)
+        self.assertFalse((await self.broker.rpc(CONTROL,"setVent",True))["ok"])
+        self.assertFalse(self.bench.c.alarm)
+        self.bench.choose("normal")
+        await self.until(lambda:self.hub.states[CONTROL]["sensorOnline"] is True)
     async def test_desired_attribute_acknowledged(self):
         await self.broker.emit("v1/gateway/attributes",{"device":SENSOR,"data":{"samplePeriodMs":3000}})
         await self.until(lambda:any(v.get(SENSOR,{}).get("appliedSamplePeriodMs")==3000 for t,v in self.broker.trace if t.endswith("/attributes")))

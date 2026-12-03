@@ -66,7 +66,7 @@ Kiểm tra alias trong Entity aliases trả đúng một thiết bị. Widget h�
 | --- | --- | --- | --- |
 | SLG-Sensor hoặc SLG-Control | getState | `null` | Trả trạng thái hiện hành của bo đích trong `state` |
 | SLG-Control | setMode | "AUTO", "MANUAL" hoặc "SECURITY" | mode đổi trong telemetry |
-| SLG-Control | setFan / setLight / setVent | true hoặc false | Bo nhận trong MANUAL khi Sensor còn tươi |
+| SLG-Control | setFan / setLight / setVent | true hoặc false | Bo nhận trong MANUAL, kể cả mất Sensor từ Control 1.0.5; bảo trì từ chối |
 | SLG-Control | ackAlarm | true | Khi có báo động, kiểm tra `alarmAcknowledged`. Nếu PIR đã hạ và dữ liệu Sensor còn mới, `alarmActive` và `alarmAcknowledged` cùng về false. |
 | SLG-Sensor | setSamplePeriod | Số nguyên 2000–5000 | Nhịp lấy mẫu và trường samplePeriodMs cùng đổi |
 
@@ -86,8 +86,8 @@ Bắt đầu khi Sensor có số đo hợp lệ ≤ 28 °C và alarm nhiệt đ�
 
 ## T14 OTA qua CoreIOT
 
-1. Control đang chạy firmware PlatformIO 1.0.4 (hoặc bản cũ nếu chưa cập nhật) từ slot đang chạy và trả firmwareVersion trong /api/state. Kiểm tra bootPartition qua API. Ghi lại version, boot partition và một RPC thành công.
-2. Trong OTA updates trên CoreIOT, tạo firmware package có title chính xác `SmartLab-PlatformIO-Control`, version `1.2.3`, checksum SHA256. Build `pio run -e control_ota` và chọn `.pio/build/control_ota/firmware.bin`. Tệp `firmware/release/control-1.1.0-ota.bin` là ảnh cũ giữ cho kiểm thử hồi quy, không chứa các cập nhật Tiny RGB, LCD và IR; không dùng để demo bản cập nhật. Gán package cho **SLG-Control**, loại thiết bị/profile tương ứng. Không tải ảnh USB gộp vào OTA.
+1. Control đang chạy firmware PlatformIO 1.0.5 (hoặc bản cũ nếu chưa cập nhật) từ slot đang chạy và trả firmwareVersion trong /api/state. Kiểm tra bootPartition qua API. Ghi lại version, boot partition và một RPC thành công.
+2. Trong OTA updates trên CoreIOT, tạo firmware package có title chính xác `SmartLab-PlatformIO-Control`, version `1.2.4`, checksum SHA256. Build `pio run -e control_ota` và chọn `.pio/build/control_ota/firmware.bin`. Tệp `firmware/release/control-1.1.0-ota.bin` là ảnh cũ giữ cho kiểm thử hồi quy, không chứa các cập nhật Tiny RGB, LCD và IR; không dùng để demo bản cập nhật. Gán package cho **SLG-Control**, loại thiết bị/profile tương ứng. Không tải ảnh USB gộp vào OTA.
 3. Lấy **device access token của riêng SLG-Control** và đặt vào `SLG_CONTROL_DEVICE_TOKEN`. Chạy công cụ bên dưới từ PC đã cấp khóa. Công cụ lấy thuộc tính và ảnh được gán qua HTTPS của tenant, rồi chuyển ảnh đã xác thực qua LAN và kiểm tra lại phiên bản sau khi bo khởi động. Đây là lệnh bắt đầu một lần cập nhật có chủ đích.
 4. Theo dõi DOWNLOADING, DOWNLOADED, VERIFIED, UPDATING, UPDATED. Ảnh sai chip, sai SHA256/HMAC, thiếu byte hoặc version cũ bị từ chối. Giữ nguồn ổn định, quay việc nạp qua Wi-Fi và thử lại cảm biến, đèn/quạt, RPC sau boot. Nếu thất bại, kiểm tra nguồn, khóa và hai slot OTA, rồi dùng quy trình phục hồi USB trong hướng dẫn phần cứng.
 
@@ -95,7 +95,7 @@ Bắt đầu khi Sensor có số đo hợp lệ ≤ 28 °C và alarm nhiệt đ�
 python -m tools.ota_from_coreiot --cloud https://app.coreiot.io --node http://IP_CONTROL --secrets runtime/keys/gateway-secrets.json
 ```
 
-Theo dõi `DOWNLOADING → DOWNLOADED → VERIFIED → UPDATING → UPDATED`. Ảnh sai chip, sai SHA256/HMAC, thiếu byte hoặc version cũ bị từ chối. Giữ nguồn ổn định khi nạp. Khi công cụ báo `UPDATED`, gửi lại `getState`, kiểm tra `firmwareVersion=1.2.3` (hoặc đúng phiên bản package mới hơn đã gán) và ghi tên phân vùng mới. Đối chiếu với `fw_state` và `current_fw_version` trong telemetry của **SLG-Control**, rồi thử lại cảm biến, đèn/quạt và RPC sau boot. Nếu cập nhật thất bại, kiểm tra phiên bản đang chạy, package được gán, khóa và nguồn của bo trước khi quyết định nạp lại qua USB.
+Theo dõi `DOWNLOADING → DOWNLOADED → VERIFIED → UPDATING → UPDATED`. Ảnh sai chip, sai SHA256/HMAC, thiếu byte hoặc version cũ bị từ chối. Giữ nguồn ổn định khi nạp. Khi công cụ báo `UPDATED`, gửi lại `getState`, kiểm tra `firmwareVersion=1.2.4` (hoặc đúng phiên bản package mới hơn đã gán) và ghi tên phân vùng mới. Đối chiếu với `fw_state` và `current_fw_version` trong telemetry của **SLG-Control**, rồi thử lại cảm biến, đèn/quạt và RPC sau boot. Nếu cập nhật thất bại, kiểm tra phiên bản đang chạy, package được gán, khóa và nguồn của bo trước khi quyết định nạp lại qua USB.
 
 ## Kiểm tra lại trên PC
 

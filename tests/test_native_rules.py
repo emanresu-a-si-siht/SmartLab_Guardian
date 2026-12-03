@@ -71,6 +71,27 @@ int main() {
     check(false, false, false, false, false, 0, 0, 0);
     check(false, true, true, false, false, 0, 0x202020, 0x600000);
     check(false, true, true, false, false, 500, 0x202020, 0);
+    // Link fault is blue on the onboard LED only, and never replaces a latched alarm.
+    auto fault = indicatorColors(true,false,false,false,false,0,false);
+    assert(fault.onboard == 0x000060 && fault.room == 0);
+    assert(indicatorColors(true,false,false,false,false,500,false).onboard == 0);
+    assert(indicatorColors(true,false,true,false,false,0,false).onboard == 0x600000);
+    assert(indicatorColors(true,false,true,true,false,500,false).onboard == 0x602000);
+    assert(indicatorColors(false,true,false,false,false,0,false).room == 0x202020);
+    assert(indicatorColors(true,false,false,false,true,0,false).onboard == 0);
+    // Exercise output policy across all mode, freshness and maintenance combinations.
+    for (int mode=0; mode<3; ++mode)
+        for (int fresh=0; fresh<2; ++fresh)
+            for (int maintenance=0; maintenance<2; ++maintenance) {
+                bool fan=true, light=true, vent=true;
+                applyOutputPolicy(mode==1,mode==0,fresh,maintenance,3100,10,true,fan,light,vent);
+                bool expected=!maintenance && (mode==1 || (mode==0 && fresh));
+                assert(fan==expected && light==expected && vent==expected);
+                fan=false; light=false; vent=false;
+                applyOutputPolicy(mode==1,mode==0,fresh,maintenance,3100,10,true,fan,light,vent);
+                expected=!maintenance && mode==0 && fresh;
+                assert(fan==expected && light==expected && vent==expected);
+            }
     // Maintenance suppresses both indicators.
     check(true, false, true, false, true, 0, 0, 0);
     check(false, true, true, true, true, 0, 0, 0);

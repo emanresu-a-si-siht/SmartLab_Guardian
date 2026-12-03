@@ -29,7 +29,13 @@ inline LcdRows formatLcd(const char *mode, bool online, bool maintenance,
                  !online ? "SENSOR OFFLINE" :
                  acknowledged ? "ACK - WAIT PIR" : "INTRUDER ALERT!");
     } else if (!online) {
-        snprintf(rows.bottom, sizeof rows.bottom, "SENSOR OFFLINE");
+        if (strcmp(mode, "MANUAL") == 0) {
+            snprintf(rows.top, sizeof rows.top, "MANUAL OFFLINE");
+            snprintf(rows.bottom, sizeof rows.bottom, "LED:%u F:%u V:%u",
+                     unsigned(light), unsigned(fan), unsigned(vent));
+        } else {
+            snprintf(rows.bottom, sizeof rows.bottom, "SENSOR OFFLINE");
+        }
     } else if (strcmp(mode, "SECURITY") == 0) {
         snprintf(rows.bottom, sizeof rows.bottom, "ROOM SECURE");
     } else if (strcmp(mode, "AUTO") == 0 && (ms / 3000u) % 2u == 0u) {

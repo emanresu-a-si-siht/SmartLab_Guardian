@@ -41,13 +41,50 @@ class LogicTests(unittest.TestCase):
         self.c.receive(frame(t=None,rh=None,light=10,motion=True),500)
         self.assertTrue(self.c.light and self.c.online(500))
         self.assertFalse(self.c.fan);self.assertIsNone(self.c.temp)
-    def test_manual_validates_type_freshness_mode(self):
+    def test_manual_validates_type_and_mode(self):
         self.c.receive(frame(),0)
         with self.assertRaises(ValueError):self.c.command("setFan",True,0)
         self.c.command("setMode","MANUAL",0)
         with self.assertRaises(ValueError):self.c.command("setFan",1,0)
         self.assertTrue(self.c.command("setFan",True,0)["fanOn"])
-        with self.assertRaises(ValueError):self.c.command("setFan",True,10000)
+        self.assertFalse(self.c.state(10000)["sensorOnline"])
+        self.assertTrue(self.c.state(10000)["fanOn"])
+        self.assertFalse(self.c.command("setFan",False,10000)["fanOn"])
+
+    def test_manual_offline_cold_start_and_recovery(self):
+        self.c.command("setMode","MANUAL",0)
+        for method, key in (("setFan","fanOn"),("setLight","lightOn"),("setVent","ventOpen")):
+            st=self.c.command(method,True,1)
+            self.assertTrue(st[key] and st["manualOfflineSupported"])
+            self.assertFalse(st["sensorOnline"])
+            self.assertIsNone(st["temperature"])
+        self.c.receive(frame(1,25),2)
+        self.assertTrue(self.c.fan and self.c.light and self.c.vent)
+        self.c.command("setMode","AUTO",10002)
+        self.assertFalse(self.c.fan or self.c.light or self.c.vent)
+        with self.assertRaisesRegex(ValueError,"requires_MANUAL"):
+            self.c.command("setVent",True,10002)
+        self.c.command("setMode","MANUAL",10003)
+        self.assertTrue(self.c.command("setVent",True,10003)["ventOpen"])
+        self.c.command("setMode","SECURITY",10004)
+        self.assertFalse(self.c.fan or self.c.light or self.c.vent or self.c.alarm)
+        with self.assertRaisesRegex(ValueError,"requires_MANUAL"):
+            self.c.command("setLight",True,10004)
+
+    def test_offline_alarm_and_maintenance_priority(self):
+        self.c.command("setMode","SECURITY",0)
+        self.c.receive(frame(1,motion=True),1)
+        st=self.c.command("ackAlarm",True,10001)
+        self.assertTrue(st["alarmActive"] and st["alarmAcknowledged"])
+        self.assertFalse(st["sensorOnline"])
+        self.c.receive(frame(2,motion=False),10002)
+        self.assertFalse(self.c.alarm)
+        self.c.command("setMode","MANUAL",20002)
+        self.c.command("setLight",True,20002)
+        self.c.service=True
+        self.assertFalse(self.c.state(20003)["lightOn"])
+        with self.assertRaisesRegex(ValueError,"maintenance"):
+            self.c.command("setLight",True,20003)
     def test_alarm_ack_and_repeat(self):
         self.c.command("setMode","SECURITY",0)
         self.c.receive(frame(1,motion=True),100)

@@ -23,11 +23,11 @@
 #include <algorithm>
 
 #ifdef OTA_RELEASE
-#define VERSION "1.2.3"
+#define VERSION "1.2.4"
 #elif SENSOR
 #define VERSION "1.0.0"
 #else
-#define VERSION "1.0.4"
+#define VERSION "1.0.5"
 #endif
 const char *role = SENSOR ? "sensor" : "controller";
 static const char imageTag[] = "SLG-FW1|"
@@ -74,20 +74,18 @@ RoomLcd lcd;
 bool online() { return last >= 0 && nowMs() - last < 10000; }
 void off() { fan = light = vent = false; }
 void tick() {
-    if (maintenance || !online()) {
-        off();
+    const bool fresh = online();
+    if (maintenance || !fresh) {
         motion = false;
         lastMotion = -1;
-    } else if (mode == "SECURITY")
-        off();
-    else if (mode == "AUTO") {
-        automaticOutputs(sample.temp, sample.light, lastMotion >= 0 && nowMs() - lastMotion < 12000, fan,
-                         light, vent);
     }
+    applyOutputPolicy(mode == "MANUAL", mode == "AUTO", fresh, maintenance,
+                      sample.temp, sample.light,
+                      lastMotion >= 0 && nowMs() - lastMotion < 12000, fan, light, vent);
     digitalWrite(cfg["fanPin"].as<int>(), fan);
     // Alarm is a visual override only; lightOn remains the room-light command.
     const auto colors = indicatorColors(mode == "SECURITY", light, alarmLatched,
-                                        acknowledged, maintenance, nowMs());
+                                        acknowledged, maintenance, nowMs(), fresh);
     if (roomPixel.getPixelColor(0) != colors.room) {
         roomPixel.fill(colors.room);
         roomPixel.show();
@@ -240,6 +238,7 @@ void state(JsonObject s) {
         s["alarmActive"] = alarmLatched;
         s["alarmAcknowledged"] = acknowledged;
         s["sensorOnline"] = fresh;
+        s["manualOfflineSupported"] = true;
         s["maintenance"] = maintenance;
         s["received"] = received;
         s["duplicates"] = duplicates;
@@ -283,8 +282,8 @@ const char *command(String m, JsonVariantConst v) {
                     alarmLatched = acknowledged = false;
             }
         } else if ((m == "setFan" || m == "setLight" || m == "setVent") && v.is<bool>()) {
-            if (mode != "MANUAL" || !online())
-                return "requires_MANUAL_and_fresh_sensor";
+            if (mode != "MANUAL")
+                return "requires_MANUAL";
             (m == "setFan" ? fan : m == "setVent" ? vent : light) = v.as<bool>();
         } else
             return "unsupported_method_or_params";
