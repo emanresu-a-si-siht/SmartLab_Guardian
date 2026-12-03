@@ -41,16 +41,19 @@ class Session:
         self.pump=None
     async def connect(self, host, port, token, tls=True, ca=None):
         ctx=ssl.create_default_context(cafile=ca) if tls else None
-        self.reader,self.writer=await asyncio.wait_for(asyncio.open_connection(host,port,ssl=ctx),8)
+        async with asyncio.timeout(8):
+            self.reader,self.writer=await asyncio.open_connection(host,port,ssl=ctx)
         body=field("MQTT")+bytes((4,0x82))+struct.pack("!H",30)+field("slg-"+uuid.uuid4().hex[:15])+field(token)
         await self.send(0x10,body)
-        head,reply=await asyncio.wait_for(read_packet(self.reader),8)
+        async with asyncio.timeout(8):
+            head,reply=await read_packet(self.reader)
         if head!=0x20 or reply!=b"\x00\x00":
             raise ConnectionError("MQTT CONNACK rejected")
         self.pump=asyncio.create_task(self._read())
     async def send(self,head,body):
         self.writer.write(packet(head,body))
-        await asyncio.wait_for(self.writer.drain(),8)
+        async with asyncio.timeout(8):
+            await self.writer.drain()
     async def request(self,head,expected,build):
         self.mid=self.mid%65535+1
         mid=self.mid
@@ -58,7 +61,8 @@ class Session:
         self.pending[(expected,mid)]=fut
         try:
             await self.send(head,build(struct.pack("!H",mid)))
-            return await asyncio.wait_for(fut,6)
+            async with asyncio.timeout(6):
+                return await fut
         finally:
             self.pending.pop((expected,mid),None)
     async def subscribe(self,topics):
@@ -70,7 +74,8 @@ class Session:
         await self.request(0x32,4,lambda mid:field(topic)+mid+raw)
     async def _read(self):
         while True:
-            head,body=await asyncio.wait_for(read_packet(self.reader),45)
+            async with asyncio.timeout(45):
+                head,body=await read_packet(self.reader)
             kind=head>>4
             if kind in (4,9):
                 mid=struct.unpack("!H",body[:2])[0]

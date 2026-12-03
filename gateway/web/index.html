@@ -1,17 +1,82 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SmartLab Guardian · Giám sát phòng học</title><link rel="stylesheet" href="/ui.css"><script src="/ui.js" defer></script></head><body>
-<header><div class="wrap head"><div class="brand"><b class="logo">S</b><strong>SmartLab Guardian</strong></div><nav><a href="#overview">Tổng quan</a><a href="#events">Sự kiện</a></nav><span class="source" id="source">Đang kết nối…</span></div></header>
-<main class="wrap" id="overview"><div class="title"><div><p class="kicker">GATEWAY CỤC BỘ</p><h1>Giám sát phòng học</h1></div><div class="clock"><span id="link"></span><small id="last">Chờ mẫu đầu tiên</small></div></div>
-<section class="metrics" aria-label="Số đo gần nhất">
-<article><p>Nhiệt độ</p><strong id="temperature">—</strong><b> °C</b><small id="therm"></small></article>
-<article><p>Độ ẩm tương đối</p><strong id="humidity">—</strong><b> %</b><small>DHT20</small></article>
-<article><p>Ánh sáng</p><strong id="light">—</strong><b> %</b><small>So với hai mốc hiệu chuẩn</small></article>
-<article><p>Chuyển động</p><strong class="word" id="motion">—</strong><small>Cảm biến PIR</small></article></section>
-<div class="grid"><section class="panel trend"><div class="sectionhead"><h2>Diễn biến nhiệt độ</h2><span class="key"><i></i> °C</span></div><canvas id="chart" aria-label="Biểu đồ lịch sử nhiệt độ theo giờ"></canvas><div class="linefoot"><span>Ngưỡng quạt trong AUTO</span><b>Bật ≥ 30 °C · Tắt ≤ 28 °C</b></div><div class="ai"><span id="aiDot" class="dot"></span><div><strong id="aiStatus">Chờ phân tích</strong><small id="aiScore"></small></div></div></section>
-<section class="panel control"><div class="sectionhead"><h2>Điều khiển tại phòng</h2><span id="rf" class="tag"></span></div>
-<label for="modes">Chế độ của bộ điều khiển</label><div id="modes" class="pills"><button data-mode="AUTO">AUTO</button><button data-mode="MANUAL">MANUAL</button><button data-mode="SECURITY">SECURITY</button></div>
-<div class="switches"><div><span>Đèn phòng</span><button class="toggle" data-act="setLight" id="lightOn">—</button></div><div><span>Quạt thông gió</span><button class="toggle" data-act="setFan" id="fanOn">—</button></div><div><span>Cửa gió</span><button class="toggle" data-act="setVent" id="ventOpen">—</button></div></div>
-<button id="alarm" class="sub">Xác nhận báo động tại bo</button><small id="feedback" role="status"></small></section></div>
-<section class="bench" id="bench" hidden><div><h2>Kịch bản mô phỏng</h2><small>Thay đổi đầu vào của hai nút trên PC.</small></div><select id="scene" aria-label="Kịch bản"><option value="normal">Phòng bình thường</option><option value="dark">Phòng tối, có chuyển động</option><option value="warm">Nhiệt độ trên 30 °C</option><option value="band">Nhiệt độ giữa hai ngưỡng</option><option value="cool">Nhiệt độ dưới 28 °C</option><option value="intrusion">Chuyển động khi bảo vệ</option><option value="fault">Lỗi DHT20</option><option value="loss">Ngắt nút cảm biến</option></select><button id="apply">Áp dụng</button><button id="cloudCmd">RPC thử đến Sensor</button></section>
-<section id="events" class="panel events"><div class="sectionhead"><div><h2>Nhật ký sự kiện</h2><small>Phát hiện tại gateway · lưu trong SQLite</small></div><span id="eventsCount" class="tag"></span></div>
-<div class="scroll"><table><thead><tr><th>Mở lúc</th><th>Sự kiện</th><th>Nguồn</th><th>Trạng thái</th><th>Xác nhận</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-</main></body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103d37">
+  <title>SmartLab Guardian · Giám sát phòng học</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Đến nội dung chính</a>
+  <header class="rail">
+    <a class="brand" href="#overview" aria-label="SmartLab Guardian, tổng quan">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>SmartLab <b>Guardian</b></span>
+    </a>
+    <nav aria-label="Điều hướng dashboard">
+      <a href="#overview" aria-current="location"><i class="icon overview-icon"></i>Tổng quan</a>
+      <a href="#controls"><i class="icon controls-icon"></i>Điều khiển</a>
+      <a href="#events"><i class="icon events-icon"></i>Sự kiện</a>
+    </nav>
+    <div class="gateway"><span>Gateway cục bộ</span><strong id="source">Đang kết nối…</strong></div>
+  </header>
+
+  <main id="overview">
+    <header class="pagehead">
+      <div><p id="today"></p><h1>Giám sát phòng học</h1></div>
+      <div class="connection"><span class="badge" id="link">Chờ gateway</span><small id="last">Chờ mẫu đầu tiên</small></div>
+    </header>
+
+    <section class="metrics" aria-label="Số đo gần nhất">
+      <article><div class="metric-head"><p>Nhiệt độ</p><span class="symbol heat"><i></i></span></div><div class="reading"><strong id="temperature">—</strong> °C</div><small id="therm">DHT20</small></article>
+      <article><div class="metric-head"><p>Độ ẩm</p><span class="symbol water"><i></i></span></div><div class="reading"><strong id="humidity">—</strong> %</div><small>Độ ẩm tương đối</small></article>
+      <article><div class="metric-head"><p>Ánh sáng</p><span class="symbol sun"><i></i></span></div><div class="reading"><strong id="light">—</strong> %</div><small>Theo mốc hiệu chuẩn</small></article>
+      <article><div class="metric-head"><p>Chuyển động</p><span class="symbol motion"><i></i></span></div><div class="reading word"><strong id="motion">—</strong></div><small>Cảm biến PIR</small></article>
+    </section>
+
+    <div class="grid">
+      <section class="panel trend" aria-labelledby="trendTitle">
+        <div class="sectionhead"><h2 id="trendTitle">Diễn biến nhiệt độ</h2>
+          <select id="range" aria-label="Số mẫu trên biểu đồ"><option value="30">30 mẫu</option><option value="75">75 mẫu</option><option value="150" selected>150 mẫu</option></select>
+        </div>
+        <div class="legend"><span class="line"></span>Nhiệt độ (°C)<span class="dash"></span>Ngưỡng bật quạt</div>
+        <div class="plot"><canvas id="chart" role="img" aria-label="Lịch sử nhiệt độ"></canvas><p id="chartEmpty">Chờ dữ liệu nhiệt độ</p></div>
+        <p class="linefoot">Quạt ở chế độ AUTO <b>Bật ≥ 30 °C · Tắt ≤ 28 °C</b></p>
+        <div class="ai"><span class="ai-icon" aria-hidden="true">∿</span><div><strong id="aiStatus">Chờ phân tích</strong><small id="aiScore">Mô hình kNN</small></div></div>
+      </section>
+
+      <section class="panel control" id="controls" aria-labelledby="controlTitle">
+        <div class="sectionhead"><h2 id="controlTitle">Điều khiển tại phòng</h2><span id="rf" class="badge">Chờ bo</span></div>
+        <div id="modes" class="pills" role="group" aria-label="Chế độ điều khiển">
+          <button data-mode="AUTO" disabled>AUTO</button><button data-mode="MANUAL" disabled>MANUAL</button><button data-mode="SECURITY" disabled>SECURITY</button>
+        </div>
+        <p class="hint" id="controlHint">Chờ trạng thái từ bo Control.</p>
+        <div class="switches">
+          <div><span>Đèn phòng</span><button class="toggle" data-act="setLight" id="lightOn" disabled aria-label="Đèn phòng"><span>—</span></button></div>
+          <div><span>Quạt thông gió</span><button class="toggle" data-act="setFan" id="fanOn" disabled aria-label="Quạt thông gió"><span>—</span></button></div>
+          <div><span>Cửa gió</span><button class="toggle" data-act="setVent" id="ventOpen" disabled aria-label="Cửa gió"><span>—</span></button></div>
+        </div>
+        <button class="secondary" id="alarm" disabled>Xác nhận báo động tại bo</button>
+        <p class="feedback" id="feedback" role="status"></p>
+      </section>
+    </div>
+
+    <section class="panel bench" id="bench" hidden>
+      <div><h2>Kịch bản mô phỏng</h2><small>Đầu vào của hai nút trên PC</small></div>
+      <div class="bench-actions">
+        <select id="scene" aria-label="Kịch bản mô phỏng"><option value="normal">Phòng bình thường</option><option value="dark">Phòng tối, có chuyển động</option><option value="warm">Nhiệt độ trên 30 °C</option><option value="band">Nhiệt độ giữa hai ngưỡng</option><option value="cool">Nhiệt độ dưới 28 °C</option><option value="intrusion">Chuyển động khi bảo vệ</option><option value="fault">Lỗi DHT20</option><option value="loss">Ngắt nút cảm biến</option></select>
+        <button class="primary" id="apply" disabled>Áp dụng</button><button class="secondary" id="cloudCmd" disabled>RPC thử đến Sensor</button>
+      </div>
+      <p class="feedback" id="benchFeedback" role="status"></p>
+    </section>
+
+    <section class="panel events" id="events" aria-labelledby="eventsTitle">
+      <div class="sectionhead"><div><h2 id="eventsTitle">Nhật ký sự kiện</h2><small>Ghi tại gateway · SQLite</small></div><span id="eventsCount" class="badge">Chờ dữ liệu</span></div>
+      <div class="scroll" tabindex="0" aria-label="Bảng sự kiện"><table><thead><tr><th>Mở lúc</th><th>Sự kiện</th><th>Nguồn</th><th>Trạng thái</th><th>Xác nhận</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="feedback" id="eventFeedback" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
