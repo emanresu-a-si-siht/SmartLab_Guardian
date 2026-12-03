@@ -64,8 +64,8 @@ Trong Notification Center, tạo recipient group chứa tài khoản sẽ nhận
 
 ## T14 OTA qua CoreIOT
 
-1. Control đang chạy firmware PlatformIO 1.0.2 (hoặc bản cũ nếu chưa cập nhật) từ slot đang chạy và trả firmwareVersion trong /api/state. Kiểm tra bootPartition qua API. Ghi lại version, boot partition và một RPC thành công.
-2. Trong OTA updates trên CoreIOT, tạo firmware package có title chính xác `SmartLab-PlatformIO-Control`, version `1.2.1`, checksum SHA256. Build `pio run -e control_ota` và chọn `.pio/build/control_ota/firmware.bin`. Tệp `firmware/release/control-1.1.0-ota.bin` là ảnh cũ giữ cho kiểm thử hồi quy, không chứa Tiny RGB; không dùng để demo bản cập nhật. Gán package cho **SLG-Control**, loại thiết bị/profile tương ứng. Không tải ảnh USB gộp vào OTA.
+1. Control đang chạy firmware PlatformIO 1.0.3 (hoặc bản cũ nếu chưa cập nhật) từ slot đang chạy và trả firmwareVersion trong /api/state. Kiểm tra bootPartition qua API. Ghi lại version, boot partition và một RPC thành công.
+2. Trong OTA updates trên CoreIOT, tạo firmware package có title chính xác `SmartLab-PlatformIO-Control`, version `1.2.2`, checksum SHA256. Build `pio run -e control_ota` và chọn `.pio/build/control_ota/firmware.bin`. Tệp `firmware/release/control-1.1.0-ota.bin` là ảnh cũ giữ cho kiểm thử hồi quy, không chứa Tiny RGB; không dùng để demo bản cập nhật. Gán package cho **SLG-Control**, loại thiết bị/profile tương ứng. Không tải ảnh USB gộp vào OTA.
 3. Lấy **device access token của riêng SLG-Control** và đặt vào `SLG_CONTROL_DEVICE_TOKEN`. Chạy công cụ bên dưới từ PC đã cấp khóa. Công cụ lấy thuộc tính và ảnh được gán qua HTTPS của tenant, rồi chuyển ảnh đã xác thực qua LAN và kiểm tra lại phiên bản sau khi bo khởi động. Đây là lệnh bắt đầu một lần cập nhật có chủ đích.
 4. Theo dõi DOWNLOADING, DOWNLOADED, VERIFIED, UPDATING, UPDATED. Ảnh sai chip, sai SHA256/HMAC, thiếu byte hoặc version cũ bị từ chối. Giữ nguồn ổn định, quay việc nạp qua Wi-Fi và thử lại cảm biến, đèn/quạt, RPC sau boot. Nếu thất bại, kiểm tra nguồn, khóa và hai slot OTA, rồi dùng quy trình phục hồi USB trong hướng dẫn phần cứng.
 

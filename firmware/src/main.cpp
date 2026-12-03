@@ -14,14 +14,15 @@
 #include <mbedtls/sha256.h>
 #include "page.h"
 #include "control_rules.h"
+#include "room_lcd.h"
 #include <algorithm>
 
 #ifdef OTA_RELEASE
-#define VERSION "1.2.1"
+#define VERSION "1.2.2"
 #elif SENSOR
 #define VERSION "1.0.0"
 #else
-#define VERSION "1.0.2"
+#define VERSION "1.0.3"
 #endif
 const char *role = SENSOR ? "sensor" : "controller";
 static const char imageTag[] = "SLG-FW1|"
@@ -64,6 +65,7 @@ bool motion = false, fan = false, light = false, vent = false, alarmLatched = fa
 constexpr int defaultRoomPixelPin = 18;  // Yolo UNO D9 (D9-D10 Grove port)
 Adafruit_NeoPixel roomPixel(4, defaultRoomPixelPin, NEO_GRB + NEO_KHZ800);
 Adafruit_NeoPixel pixel(1, 45, NEO_GRB + NEO_KHZ800);
+RoomLcd lcd;
 bool online() { return last >= 0 && nowMs() - last < 10000; }
 void off() { fan = light = vent = false; }
 void tick() {
@@ -475,6 +477,26 @@ void join() {
     WiFi.begin(cfg["ssid"].as<const char *>(), cfg["wifiPassword"].as<const char *>(), channel);
     lastWifi = nowMs();
 }
+void initLcd() {
+    if (!(cfg["lcdEnabled"] | true))
+        return;
+    const int sda = cfg["lcdSda"] | 11, scl = cfg["lcdScl"] | 12;
+    const int address = cfg["lcdAddress"] | 0;
+    auto usable = [](int pin) {
+        return ((pin >= 1 && pin <= 19) || (pin == 21) ||
+                (pin >= 38 && pin <= 42) || pin == 47 || pin == 48) &&
+               pin != (cfg["roomPixelPin"] | defaultRoomPixelPin) &&
+               pin != cfg["fanPin"].as<int>() && pin != cfg["servoPin"].as<int>() &&
+               pin != cfg["alarmPixel"].as<int>() && pin != 19;
+    };
+    if (!usable(sda) || !usable(scl) || sda == scl ||
+        !(address == 0 || (address >= 0x20 && address <= 0x27) ||
+          (address >= 0x38 && address <= 0x3f))) {
+        Serial.println("LCD config invalid; controller continues without LCD");
+        return;
+    }
+    lcd.begin(sda, scl, uint8_t(address), nowMs());
+}
 void setup() {
     Serial.begin(115200);
     WiFi.persistent(false);
@@ -514,6 +536,7 @@ void setup() {
         pixel.clear();
         pixel.show();
         tick();
+        initLcd();
     }
     esp_wifi_set_channel(cfg["channel"] | 6, WIFI_SECOND_CHAN_NONE);
     esp_now_peer_info_t p{};
@@ -541,6 +564,7 @@ void loop() {
         return;
     }
     esp_task_wdt_reset();
+    LcdRows displayRows{};
     {
         Lock l;
         if (SENSOR) {
@@ -574,8 +598,13 @@ void loop() {
             for (int i = 0; i < 24 && xQueueReceive(inbox, &f, 0); ++i)
                 handleFrame(f);
             tick();
+            displayRows = formatLcd(mode.c_str(), online(), maintenance, alarmLatched,
+                                    acknowledged, sample.temp, sample.humidity, sample.light,
+                                    light, fan, vent, nowMs());
         }
     }
+    if (!SENSOR)
+        lcd.service(displayRows, nowMs());
     static httpd_handle_t server = nullptr;
     static bool connected = false;
     bool up = WiFi.status() == WL_CONNECTED;
