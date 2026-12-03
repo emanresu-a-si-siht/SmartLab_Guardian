@@ -118,9 +118,9 @@ class Integration(unittest.IsolatedAsyncioTestCase):
 
 class AssetTests(unittest.TestCase):
     def test_template_compiles_and_references_resolve(self):
-        baseline=json.loads((ROOT/"coreiot/room.template.json").read_text())
+        baseline=json.loads((ROOT/"coreiot/room.template.json").read_text(encoding="utf8"))
         cfg=compose(baseline)
-        self.assertEqual(cfg,json.loads((ROOT/"coreiot/SmartLab.dashboard.json").read_text()))
+        self.assertEqual(cfg,json.loads((ROOT/"coreiot/SmartLab.dashboard.json").read_text(encoding="utf8")))
         c=cfg["configuration"]
         self.assertEqual(set(c["widgets"]),set(c["states"]["default"]["layouts"]["main"]["widgets"]))
         terminals = {}
@@ -133,7 +133,7 @@ class AssetTests(unittest.TestCase):
                 terminals[config["title"]] = alias["filter"]["entityNameFilter"]
         self.assertEqual(terminals, {"RPC cảm biến": SENSOR, "RPC điều khiển": CONTROL})
     def test_rulechain_indices_and_alarm_pairs(self):
-        c=json.loads((ROOT/"coreiot/SmartLab.rulechain.json").read_text())["metadata"]
+        c=json.loads((ROOT/"coreiot/SmartLab.rulechain.json").read_text(encoding="utf8"))["metadata"]
         for edge in c["connections"]:
             self.assertLess(max(edge["fromIndex"],edge["toIndex"]),len(c["nodes"]))
         types=[n["configuration"]["alarmType"] for n in c["nodes"] if "alarmType" in n["configuration"]]
