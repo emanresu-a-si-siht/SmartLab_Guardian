@@ -11,6 +11,7 @@ Hai Yolo UNO ESP32-S3, hai cáp USB dữ liệu, DHT20, module ánh sáng analog
 | Control | Tiny RGB ngoài / NeoPixel báo động tích hợp | 18 / 45 | Cắm Tiny RGB vào cổng trắng D9–D10, tín hiệu D9. Kiểm tra pinout đúng phiên bản bo. |
 | Control | IN của module driver quạt | 10 | Driver kích mức cao. Cấp tải qua driver đúng dòng định mức. |
 | Control | Tín hiệu PWM servo | 17 | PWM 50 Hz, bắt đầu 1000–1500 µs. Căn lại hai vị trí theo cơ cấu. |
+| Control | LCD1602 SDA / SCL | 11 / 12 | I2C1, LCD HD44780 + PCF8574, mức logic 3,3 V. |
 
 Tiny RGB dùng 4 LED GRB 800 kHz, sáng trắng mức 32/255 khi `lightOn` bật. GPIO18 là mặc định dự kiến cho D9; đối chiếu sơ đồ chân thực tế. Tham khảo [hướng dẫn OhStem](https://wiki.ohstem.vn/smart_home_uno/bat_tat_den) và [mẫu Arduino](https://wiki.ohstem.vn/yolo_uno/arduino_yolo_uno/led_rgb). Có thể đổi `roomPixelPin` trong `runtime/keys/controller.json` và nạp cấu hình lại. Cấu hình NVS cũ không có trường này tự dùng GPIO18; `lightPin` cũ không còn điều khiển đèn phòng. Không cần cấp lại khóa.
 
@@ -54,6 +55,15 @@ Tắt nguồn Control trước khi cắm Tiny RGB. Nạp lại môi trường `c
 4. Kiểm tra báo động mới sau khi xóa; thử chuyển AUTO/MANUAL và điều khiển đèn trắng. Tiny RGB chỉ ưu tiên màu báo động trong SECURITY. LED tích hợp tiếp tục cảnh báo nếu báo động còn chốt. `lightOn` vẫn là lệnh chiếu sáng, không phản ánh ánh sáng báo động. Logic chốt/ACK và trạng thái an toàn giữ nguyên; báo động đang chốt không tự xóa khi Sensor offline, cả hai LED tắt trong bảo trì.
 
 Không đổi chân GPIO hay cấu hình NVS cho thay đổi này. Kiểm thử native chỉ xác nhận màu/nhịp dự kiến; phải quan sát đèn vật lý khi nghiệm thu.
+
+## LCD 1602 (Control 1.0.3 / OTA 1.2.2)
+
+Tắt nguồn, cắm LCD OhStem vào I2C1 của Control (SDA GPIO11/SCL GPIO12). Kiểm tra module 3,3 V; với backpack 5 V có pull-up lên 5 V cần chuyển mức phù hợp, không đưa 5 V vào GPIO ESP32. [Hướng dẫn OhStem](https://wiki.ohstem.vn/yolo_uno/yolo_uno_khoi_lenh/hien_thi/lcd_1602).
+
+- Cấu hình cũ tự bật LCD với `lcdAddress=0` (dò 0x21, 0x27, 0x3F theo thứ tự). Chỉ dùng một LCD trên bus này, hoặc đặt địa chỉ 7 bit cụ thể trong `runtime/keys/controller.json` (33 = 0x21, 39 = 0x27, 63 = 0x3F), sau đó deploy lại cấu hình. `lcdSda`, `lcdScl` mặc định 11/12, `lcdEnabled=false` tắt tính năng. Driver dành cho PCF8574 với sơ đồ chân RS=P0, RW=P1, EN=P2, BL=P3, D4..D7=P4..P7.
+- LCD không làm thay đổi ESP-NOW, RPC hay logic AUTO/MANUAL/SECURITY. Cập nhật tối đa mỗi 250 ms, chỉ ghi hàng thay đổi; giao tiếp ngoài khóa trạng thái, có timeout và thử lại sau 5 s nếu mất LCD. AUTO luân phiên số đo và trạng thái tải mỗi 3 giây; MANUAL hiển thị LED/F/V (1 bật/mở, 0 tắt/đóng); SECURITY hiển thị ROOM SECURE, INTRUDER ALERT! hoặc ACK - WAIT PIR. Mất Sensor hiển thị SENSOR OFFLINE, lỗi DHT20 hiển thị T:-- / H:--; bảo trì hiển thị OTA / MAINT.
+- Nạp riêng `control` qua USB, giữ nguyên NVS và Sensor. Kiểm tra Serial có LCD online at 0x21 (hoặc địa chỉ đã dò). Nếu có đèn nền nhưng không có chữ, chỉnh biến trở CONTRAST; kiểm tra dây, địa chỉ và loại backpack. Nếu không có LCD, các chức năng cũ vẫn phải chạy.
+- Kiểm thử cả ba mode, báo động/ACK/clear, mất Sensor >10 s, mất LCD (ngắt nguồn trước khi tháo dây), kiểm tra lại HTTP/ACK và Tiny RGB. Chỉ nghiệm thu khi LCD thật hiển thị đúng.
 
 ## Thử độc lập tại bàn
 
