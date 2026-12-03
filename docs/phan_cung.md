@@ -2,15 +2,17 @@
 
 ## Chuẩn bị
 
-Hai Yolo UNO ESP32-S3, hai cáp USB dữ liệu, DHT20, module ánh sáng analog, PIR, module quạt có driver nhận logic 3,3 V, servo và nguồn tải phù hợp. Dùng LED đơn và NeoPixel tích hợp trên Control. PC và hai bo cùng mạng 2,4 GHz, router cố định kênh (mặc định 6), tắt AP/client isolation. Ví dụ OTA đã chọn biến thể Yolo UNO có flash ít nhất 8 MiB theo cấu hình flash của template Yolo UNO, chẳng hạn module ghi N16R8. Đọc chữ in trên module và dung lượng do esptool báo trước khi chọn ảnh firmware.
+Hai Yolo UNO ESP32-S3, hai cáp USB dữ liệu, DHT20, module ánh sáng analog, PIR, module quạt có driver nhận logic 3,3 V, servo và nguồn tải phù hợp. Dùng module Tiny RGB (4 LED NeoPixel) ngoài làm đèn phòng; trong SECURITY, Tiny RGB và NeoPixel tích hợp trên Control cùng báo động. PC và hai bo cùng mạng 2,4 GHz, router cố định kênh (mặc định 6), tắt AP/client isolation. Ví dụ OTA đã chọn biến thể Yolo UNO có flash ít nhất 8 MiB theo cấu hình flash của template Yolo UNO, chẳng hạn module ghi N16R8. Đọc chữ in trên module và dung lượng do esptool báo trước khi chọn ảnh firmware.
 
 | Nút | Tín hiệu | GPIO SoC trong cấu hình mẫu | Kiểm tra khi lắp |
 | --- | --- | ---: | --- |
 | Sensor | SDA / SCL của DHT20 | 11 / 12 | Quét I²C ở 100 kHz, địa chỉ 0x38. Cấp theo module dùng logic 3,3 V. |
 | Sensor | Ánh sáng ADC / PIR | 1 / 8 | Điện áp tín hiệu về ESP32 trong miền 3,3 V. Đo ADC khi tối và khi sáng để điền hai đầu mút. |
-| Control | LED trạng thái / NeoPixel báo động | 48 / 45 | Kiểm tra LED đơn và LED màu của phiên bản bo. |
+| Control | Tiny RGB ngoài / NeoPixel báo động tích hợp | 18 / 45 | Cắm Tiny RGB vào cổng trắng D9–D10, tín hiệu D9. Kiểm tra pinout đúng phiên bản bo. |
 | Control | IN của module driver quạt | 10 | Driver kích mức cao. Cấp tải qua driver đúng dòng định mức. |
 | Control | Tín hiệu PWM servo | 17 | PWM 50 Hz, bắt đầu 1000–1500 µs. Căn lại hai vị trí theo cơ cấu. |
+
+Tiny RGB dùng 4 LED GRB 800 kHz, sáng trắng mức 32/255 khi `lightOn` bật. GPIO18 là mặc định dự kiến cho D9; đối chiếu sơ đồ chân thực tế. Tham khảo [hướng dẫn OhStem](https://wiki.ohstem.vn/smart_home_uno/bat_tat_den) và [mẫu Arduino](https://wiki.ohstem.vn/yolo_uno/arduino_yolo_uno/led_rgb). Có thể đổi `roomPixelPin` trong `runtime/keys/controller.json` và nạp cấu hình lại. Cấu hình NVS cũ không có trường này tự dùng GPIO18; `lightPin` cũ không còn điều khiển đèn phòng. Không cần cấp lại khóa.
 
 Các số là GPIO của SoC trong `board.example.json`. Tra sơ đồ chân đúng phiên bản Yolo UNO và lần dây SIG tới GPIO này, hoặc sửa số ở từng tệp cấu hình. Không diễn giải Dn trên đầu Grove thành GPIOn. Tắt nguồn khi cắm dây. Nối chung mass nguồn điều khiển với driver/servo. Chỉ dùng tải mô hình thấp áp. Hướng tham chiếu cho bo và ESP32-S3 có trong tài liệu [1], [8] của báo cáo.
 
@@ -39,6 +41,19 @@ python -m tools.deploy_node --port COM6 --board runtime/keys/controller.json
 ```
 
 Xem console `pio device monitor -p COM5 -b 115200` hoặc bảng DHCP của router để lấy IP. Log Wi-Fi in IP khi đã nối. Sao chép `gateway/config.example.json` thành `runtime/gateway.json`, thay hai URL thật. Mở `http://IP_CONTROL/` trong LAN, nhập `lanKey` của Control để thao tác T07. Giao diện trên PC tại cổng 8765 dùng địa chỉ loopback. Đặt chỗ DHCP cho 2 MAC để IP không đổi sau reboot.
+
+## Kiểm tra Tiny RGB sau cập nhật
+
+Tắt nguồn Control trước khi cắm Tiny RGB. Nạp lại môi trường `control` qua USB, giữ cấu hình NVS. Trên web Control, chọn MANUAL khi Sensor online rồi bật/tắt đèn: cả bốn LED ngoài phải sáng trắng/tắt; NeoPixel báo động không đổi. Thử AUTO với tối + PIR và mất Sensor quá 10 giây: lệnh chiếu sáng phải tuân theo logic hiện có. Nếu không sáng, kiểm tra nguồn 3,3 V, cổng, dây và ánh xạ GPIO; chưa coi trạng thái web là bằng chứng LED đã sáng thực tế.
+
+## Kiểm tra báo động SECURITY (Control 1.0.2 / OTA 1.2.1)
+
+1. Khi Sensor online, chuyển SECURITY, để PIR về false và bảo đảm không có báo động đang chốt.
+2. Kích PIR: `alarmActive=true`, `alarmAcknowledged=false`. Cả Tiny RGB (4 LED) và NeoPixel tích hợp nhấp nháy đỏ đồng bộ theo chu kỳ 1 giây (500 ms sáng, 500 ms tắt); giá trị kênh đỏ lần lượt 48/255 và 96/255.
+3. Nhấn Xác nhận báo động khi PIR còn true: hai đèn sáng cam liên tục. Khi PIR về false, báo động kết thúc và cả hai tắt. Nếu xác nhận khi PIR đã false, báo động kết thúc ngay.
+4. Kiểm tra báo động mới sau khi xóa; thử chuyển AUTO/MANUAL và điều khiển đèn trắng. Tiny RGB chỉ ưu tiên màu báo động trong SECURITY. LED tích hợp tiếp tục cảnh báo nếu báo động còn chốt. `lightOn` vẫn là lệnh chiếu sáng, không phản ánh ánh sáng báo động. Logic chốt/ACK và trạng thái an toàn giữ nguyên; báo động đang chốt không tự xóa khi Sensor offline, cả hai LED tắt trong bảo trì.
+
+Không đổi chân GPIO hay cấu hình NVS cho thay đổi này. Kiểm thử native chỉ xác nhận màu/nhịp dự kiến; phải quan sát đèn vật lý khi nghiệm thu.
 
 ## Thử độc lập tại bàn
 
