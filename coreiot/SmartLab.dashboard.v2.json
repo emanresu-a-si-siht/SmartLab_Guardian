@@ -1,0 +1,501 @@
+{
+  "title": "SmartLab Guardian V2",
+  "configuration": {
+    "widgets": {
+      "bc943eef-0633-5b9a-9fac-a0beccb0f5ea": {
+        "id": "bc943eef-0633-5b9a-9fac-a0beccb0f5ea",
+        "typeFullFqn": "system.charts.basic_timeseries",
+        "isSystemType": true,
+        "bundleAlias": "charts",
+        "typeAlias": "basic_timeseries",
+        "type": "timeseries",
+        "config": {
+          "title": "Nhiệt độ và độ ẩm",
+          "showTitle": true,
+          "showLegend": true,
+          "useDashboardTimewindow": true,
+          "settings": {},
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "0e258802-adc2-5d07-853c-2d0879be2512",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "type": "timeseries",
+                  "label": "temperature",
+                  "settings": {}
+                },
+                {
+                  "name": "humidity",
+                  "type": "timeseries",
+                  "label": "humidity",
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "backgroundColor": "#ffffff",
+          "color": "#153e35",
+          "borderRadius": "12px"
+        },
+        "sizeX": 24,
+        "sizeY": 6,
+        "row": 14,
+        "col": 0
+      },
+      "90832918-be5a-5072-867b-678250fce2da": {
+        "id": "90832918-be5a-5072-867b-678250fce2da",
+        "typeFullFqn": "system.cards.entities_table",
+        "isSystemType": true,
+        "bundleAlias": "cards",
+        "typeAlias": "entities_table",
+        "type": "latest",
+        "config": {
+          "title": "Môi trường và AI",
+          "showTitle": true,
+          "showLegend": true,
+          "useDashboardTimewindow": true,
+          "settings": {},
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "a7333863-3a09-5f53-aeac-b79f6be223f2",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "type": "timeseries",
+                  "label": "temperature",
+                  "settings": {}
+                },
+                {
+                  "name": "humidity",
+                  "type": "timeseries",
+                  "label": "humidity",
+                  "settings": {}
+                },
+                {
+                  "name": "lightPercent",
+                  "type": "timeseries",
+                  "label": "lightPercent",
+                  "settings": {}
+                },
+                {
+                  "name": "motion",
+                  "type": "timeseries",
+                  "label": "motion",
+                  "settings": {}
+                },
+                {
+                  "name": "aiScore",
+                  "type": "timeseries",
+                  "label": "aiScore",
+                  "settings": {}
+                },
+                {
+                  "name": "aiAnomaly",
+                  "type": "timeseries",
+                  "label": "aiAnomaly",
+                  "settings": {}
+                },
+                {
+                  "name": "samplePeriodMs",
+                  "type": "timeseries",
+                  "label": "samplePeriodMs",
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "backgroundColor": "#ffffff",
+          "color": "#153e35",
+          "borderRadius": "12px"
+        },
+        "sizeX": 24,
+        "sizeY": 4,
+        "row": 20,
+        "col": 0
+      },
+      "ef83f645-7dfb-5ab1-9744-3e7bafd7446f": {
+        "id": "ef83f645-7dfb-5ab1-9744-3e7bafd7446f",
+        "typeFullFqn": "system.cards.entities_table",
+        "isSystemType": true,
+        "bundleAlias": "cards",
+        "typeAlias": "entities_table",
+        "type": "latest",
+        "config": {
+          "title": "Trạng thái thực thi",
+          "showTitle": true,
+          "showLegend": true,
+          "useDashboardTimewindow": true,
+          "settings": {},
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "f4bb0e82-f0cc-582c-8eac-f622cf7d0447",
+              "dataKeys": [
+                {
+                  "name": "mode",
+                  "type": "timeseries",
+                  "label": "mode",
+                  "settings": {}
+                },
+                {
+                  "name": "fanOn",
+                  "type": "timeseries",
+                  "label": "fanOn",
+                  "settings": {}
+                },
+                {
+                  "name": "lightOn",
+                  "type": "timeseries",
+                  "label": "lightOn",
+                  "settings": {}
+                },
+                {
+                  "name": "ventOpen",
+                  "type": "timeseries",
+                  "label": "ventOpen",
+                  "settings": {}
+                },
+                {
+                  "name": "sensorOnline",
+                  "type": "timeseries",
+                  "label": "sensorOnline",
+                  "settings": {}
+                },
+                {
+                  "name": "alarmActive",
+                  "type": "timeseries",
+                  "label": "alarmActive",
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "backgroundColor": "#ffffff",
+          "color": "#153e35",
+          "borderRadius": "12px"
+        },
+        "sizeX": 12,
+        "sizeY": 5,
+        "row": 24,
+        "col": 0
+      },
+      "a2669d3c-f6ba-5008-8e31-72c778913cf3": {
+        "id": "a2669d3c-f6ba-5008-8e31-72c778913cf3",
+        "typeFullFqn": "system.control_widgets.rpc_debug_terminal",
+        "isSystemType": true,
+        "bundleAlias": "control_widgets",
+        "typeAlias": "rpc_debug_terminal",
+        "type": "rpc",
+        "config": {
+          "title": "RPC điều khiển",
+          "showTitle": true,
+          "showLegend": true,
+          "useDashboardTimewindow": true,
+          "settings": {},
+          "actions": {},
+          "datasources": [],
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "f4bb0e82-f0cc-582c-8eac-f622cf7d0447"
+          },
+          "targetDeviceAliasIds": [
+            "f4bb0e82-f0cc-582c-8eac-f622cf7d0447"
+          ],
+          "targetDeviceAliasId": "f4bb0e82-f0cc-582c-8eac-f622cf7d0447",
+          "backgroundColor": "#ffffff",
+          "color": "#153e35",
+          "borderRadius": "12px"
+        },
+        "sizeX": 12,
+        "sizeY": 5,
+        "row": 24,
+        "col": 12
+      },
+      "3f0b1aa2-277b-53b3-a8d6-36324467c020": {
+        "id": "3f0b1aa2-277b-53b3-a8d6-36324467c020",
+        "typeFullFqn": "system.control_widgets.rpc_debug_terminal",
+        "isSystemType": true,
+        "bundleAlias": "control_widgets",
+        "typeAlias": "rpc_debug_terminal",
+        "type": "rpc",
+        "config": {
+          "title": "RPC cảm biến",
+          "showTitle": true,
+          "showLegend": true,
+          "useDashboardTimewindow": true,
+          "settings": {},
+          "actions": {},
+          "datasources": [],
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "a7333863-3a09-5f53-aeac-b79f6be223f2"
+          },
+          "targetDeviceAliasIds": [
+            "a7333863-3a09-5f53-aeac-b79f6be223f2"
+          ],
+          "targetDeviceAliasId": "a7333863-3a09-5f53-aeac-b79f6be223f2",
+          "backgroundColor": "#ffffff",
+          "color": "#153e35",
+          "borderRadius": "12px"
+        },
+        "sizeX": 24,
+        "sizeY": 5,
+        "row": 29,
+        "col": 0
+      },
+      "db2c5af1-cda7-46c5-9cd2-6dbe427e7652": {
+        "id": "db2c5af1-cda7-46c5-9cd2-6dbe427e7652",
+        "typeFullFqn": "tenant.smartlab.guardian_overview_v2",
+        "isSystemType": false,
+        "type": "latest",
+        "config": {
+          "title": "SmartLab Guardian · Điều khiển và giám sát",
+          "showTitle": false,
+          "showLegend": false,
+          "backgroundColor": "#f4f6f3",
+          "color": "#153e35",
+          "padding": "0px",
+          "margin": "0px",
+          "dropShadow": false,
+          "settings": {},
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "a7333863-3a09-5f53-aeac-b79f6be223f2",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "type": "timeseries",
+                  "label": "temperature",
+                  "settings": {}
+                },
+                {
+                  "name": "humidity",
+                  "type": "timeseries",
+                  "label": "humidity",
+                  "settings": {}
+                },
+                {
+                  "name": "lightPercent",
+                  "type": "timeseries",
+                  "label": "lightPercent",
+                  "settings": {}
+                },
+                {
+                  "name": "motion",
+                  "type": "timeseries",
+                  "label": "motion",
+                  "settings": {}
+                },
+                {
+                  "name": "dhtValid",
+                  "type": "timeseries",
+                  "label": "dhtValid",
+                  "settings": {}
+                },
+                {
+                  "name": "aiScore",
+                  "type": "timeseries",
+                  "label": "aiScore",
+                  "settings": {}
+                },
+                {
+                  "name": "aiAnomaly",
+                  "type": "timeseries",
+                  "label": "aiAnomaly",
+                  "settings": {}
+                },
+                {
+                  "name": "samplePeriodMs",
+                  "type": "timeseries",
+                  "label": "samplePeriodMs",
+                  "settings": {}
+                },
+                {
+                  "name": "seq",
+                  "type": "timeseries",
+                  "label": "seq",
+                  "settings": {}
+                }
+              ]
+            },
+            {
+              "type": "entity",
+              "entityAliasId": "f4bb0e82-f0cc-582c-8eac-f622cf7d0447",
+              "dataKeys": [
+                {
+                  "name": "mode",
+                  "type": "timeseries",
+                  "label": "mode",
+                  "settings": {}
+                },
+                {
+                  "name": "fanOn",
+                  "type": "timeseries",
+                  "label": "fanOn",
+                  "settings": {}
+                },
+                {
+                  "name": "lightOn",
+                  "type": "timeseries",
+                  "label": "lightOn",
+                  "settings": {}
+                },
+                {
+                  "name": "ventOpen",
+                  "type": "timeseries",
+                  "label": "ventOpen",
+                  "settings": {}
+                },
+                {
+                  "name": "sensorOnline",
+                  "type": "timeseries",
+                  "label": "sensorOnline",
+                  "settings": {}
+                },
+                {
+                  "name": "alarmActive",
+                  "type": "timeseries",
+                  "label": "alarmActive",
+                  "settings": {}
+                },
+                {
+                  "name": "alarmAcknowledged",
+                  "type": "timeseries",
+                  "label": "alarmAcknowledged",
+                  "settings": {}
+                },
+                {
+                  "name": "maintenance",
+                  "type": "timeseries",
+                  "label": "maintenance",
+                  "settings": {}
+                },
+                {
+                  "name": "manualOfflineSupported",
+                  "type": "timeseries",
+                  "label": "manualOfflineSupported",
+                  "settings": {}
+                },
+                {
+                  "name": "firmwareVersion",
+                  "type": "timeseries",
+                  "label": "firmwareVersion",
+                  "settings": {}
+                }
+              ]
+            }
+          ]
+        },
+        "sizeX": 24,
+        "sizeY": 14,
+        "row": 0,
+        "col": 0
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Giám sát & kỹ thuật",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "bc943eef-0633-5b9a-9fac-a0beccb0f5ea": {
+                "row": 14,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 6
+              },
+              "90832918-be5a-5072-867b-678250fce2da": {
+                "row": 20,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 4
+              },
+              "ef83f645-7dfb-5ab1-9744-3e7bafd7446f": {
+                "row": 24,
+                "col": 0,
+                "sizeX": 12,
+                "sizeY": 5
+              },
+              "a2669d3c-f6ba-5008-8e31-72c778913cf3": {
+                "row": 24,
+                "col": 12,
+                "sizeX": 12,
+                "sizeY": 5
+              },
+              "3f0b1aa2-277b-53b3-a8d6-36324467c020": {
+                "row": 29,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 5
+              },
+              "db2c5af1-cda7-46c5-9cd2-6dbe427e7652": {
+                "row": 0,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 14
+              }
+            },
+            "gridSettings": {
+              "columns": 24,
+              "backgroundColor": "#f4f6f3",
+              "margin": 8
+            }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "0e258802-adc2-5d07-853c-2d0879be2512": {
+        "id": "0e258802-adc2-5d07-853c-2d0879be2512",
+        "alias": "Room telemetry",
+        "filter": {
+          "type": "entityName",
+          "entityType": "DEVICE",
+          "entityNameFilter": "SLG-Sensor",
+          "resolveMultiple": false
+        }
+      },
+      "a7333863-3a09-5f53-aeac-b79f6be223f2": {
+        "id": "a7333863-3a09-5f53-aeac-b79f6be223f2",
+        "alias": "SmartLab / Sensor",
+        "filter": {
+          "type": "entityName",
+          "entityType": "DEVICE",
+          "entityNameFilter": "SLG-Sensor",
+          "resolveMultiple": false
+        }
+      },
+      "f4bb0e82-f0cc-582c-8eac-f622cf7d0447": {
+        "id": "f4bb0e82-f0cc-582c-8eac-f622cf7d0447",
+        "alias": "SmartLab / Controller",
+        "filter": {
+          "type": "entityName",
+          "entityType": "DEVICE",
+          "entityNameFilter": "SLG-Control",
+          "resolveMultiple": false
+        }
+      }
+    },
+    "timewindow": {
+      "displayValue": "",
+      "realtime": {
+        "timewindowMs": 600000
+      },
+      "aggregation": {
+        "type": "AVG",
+        "limit": 200
+      }
+    },
+    "settings": {},
+    "filters": {}
+  }
+}
