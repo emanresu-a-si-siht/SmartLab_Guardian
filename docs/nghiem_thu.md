@@ -1,20 +1,26 @@
 # Nghiệm thu và nộp bài
 
-## Video thực nghiệm trên hai Yolo UNO
+## Video và dashboard chính thức
 
-Video đi kèm gói dài 05:09, dựng từ phản hồi của gateway và các thao tác API trong một phiên chạy thật trên PC với tín hiệu tổng hợp. Dùng bảng dưới để quay bổ sung một video 7–8 phút trên đúng hệ thống của nhóm. Cho hai bo, thiết bị nhận lệnh và đồng hồ xuất hiện trong cùng khung hình khi đo độ trễ. Che token, khóa Wi-Fi và khóa OTA trước khi quay.
+- [Video demo phần cứng](https://drive.google.com/file/d/16ME1bPOtN6oaD4Hae0-hI0l0dM6QgRoW/view?usp=drive_link) (khoảng 07:34 theo báo cáo)
+- [Dashboard CoreIOT V2](https://app.coreiot.io/dashboard/86b89db0-f2be-11f1-8f3c-9d5fb269b645?publicId=8acfcbc0-ccef-11f1-93c2-abfd9e7a28d9)
+- `demo/SmartLab_demo_PC.mp4` (05:09) là phiên mô phỏng PC, không thay cho video phần cứng.
 
-| Thời gian gợi ý | Hành động cần quay | Bằng chứng cần giữ |
-| --- | --- | --- |
-| 00:00–00:45 | Giới thiệu hai Yolo UNO, PC, sơ đồ dây và tenant của nhóm | Hai bo đang cấp nguồn, MAC STA rút gọn, tên hai child chính xác |
-| 00:45–01:35 | Che sáng, kích PIR, đổi nhiệt độ qua 30 và 28 °C ở AUTO | T06. Hai console với bootId/seq/ACK tương ứng, tải thật và CSV 100 gói |
-| 01:35–02:20 | Mở web bằng IP Control. Ngắt WAN nhưng giữ LAN. MANUAL bật đèn/quạt | T07. URL local, phản hồi và vật lý thay đổi khi lệnh thành công |
-| 02:20–03:20 | Mở SLG-Gateway và hai thiết bị con trên CoreIOT. Đối chiếu mẫu Sensor với PC, đổi chu kỳ Sensor thành 4 giây rồi bật quạt ở Control trong MANUAL. | T08/T10/T15. Lưu tên thiết bị, giá trị trước/sau, ID lệnh và phản hồi. Quay quạt thật cùng trạng thái fanOn của SLG-Control. |
-| 03:20–04:20 | Tăng nhiệt độ, mở dashboard từ template, theo dõi RuleChain và chuông | T11/T12/T13. Alias, widget RPC, alarm tạo/kết thúc và thông báo nhận trên tài khoản thật |
-| 04:20–05:15 | Ghi nhận môi trường thường và một mẫu lệch. Mở Latest telemetry aiScore/aiAnomaly | T09. Nhãn tham chiếu của người quan sát, kết quả mô hình ở PC và trên server |
-| 05:15–06:05 | Chuyển SECURITY, kích PIR hai lần cùng đợt, nhấn xác nhận, khởi động lại gateway | N06. Một sự kiện mở trong đợt, giữ nguyên ID qua restart, có thời gian đóng và xác nhận |
-| 06:05–07:35 | Gán firmware 1.2.4 trên CoreIOT, nạp qua Wi-Fi, quay slot/version và một lệnh sau reboot | T14. Ảnh trước 1.0.5 (hoặc bản USB đang chạy), sau 1.2.4, SHA256 và trạng thái UPDATED. Có thể cắt khoảng chờ và ghi thời lượng thật. |
-| 07:35–08:00 | Mở bảng tự đánh giá và nêu hạn chế đo | Trích số liệu thực tế, mã tiêu chí, timestamp đoạn phim và commit liên quan |
+| Mốc video phần cứng theo báo cáo | Minh chứng |
+| --- | --- |
+| 00:52–01:26 | Cảm biến, thay đổi ánh sáng và PIR |
+| 01:26–01:55 | AUTO, nhiệt và hysteresis |
+| 01:55–02:16 | MANUAL qua IR |
+| 02:16–03:02 | SECURITY, báo động và nhật ký |
+| 03:02–03:29 | Mất Sensor; không đồng nghĩa mất WAN |
+| 03:29–03:49 | HTTP LAN/Webserver; chưa thể hiện thao tác web bo |
+| 04:06–04:22 | kNN trên Gateway gửi kết quả lên CoreIOT |
+| 04:23–04:34 | Nhật ký SQLite (phiên khác) |
+| 04:35–05:31 | Gateway, child, V2 và RPC tới Control |
+| 05:31–06:07 | RuleChain và notification xâm nhập; không phải thông báo nhiệt |
+| 06:07–07:02 | OTA 1.2.4 → 1.2.5 và phản hồi getState sau khởi động |
+
+Mốc trên lấy từ bản báo cáo và video đã được đối chiếu trước đó; kiểm tra lại nếu video Drive thay đổi. Nhóm xác nhận chức năng ngày 16/12/2026. Thử nghiệm định lượng RF, RPC thực địa, notification nhiệt và tải sau OTA còn thiếu minh chứng đầy đủ. Phần bên dưới là kế hoạch đo bổ sung, không phải kết quả đã đo.
 
 ## Biên bản thực địa
 
@@ -24,7 +30,7 @@ Ghi tên tệp CSV, ảnh hoặc mốc video ở từng dòng; sao chép vào ph
 | --- | --- | --- |
 | ACK và gói lặp | Tối thiểu 100 seq trong cùng bootId. 100 × Δacked/Δsent. Mục tiêu ≥95%. Ghi cả số retry. | Chờ đo |
 | RPC đến hai child | 20 lệnh mỗi loại. Đối chiếu phản hồi với đèn/quạt hoặc chu kỳ đo; ghi p50/p95 và số lần lỗi. | Chờ đo |
-| Đồng bộ T15 | Chụp quan hệ gateway và hai thiết bị con. Đối chiếu số đo lên CoreIOT, lệnh từ CoreIOT xuống từng bo và telemetry sau thực thi theo [kịch bản T15](coreiot.md#t15). | Chờ minh chứng trên CoreIOT và hai bo thật |
+| Đồng bộ T15 | Chụp quan hệ gateway và hai thiết bị con. Đối chiếu số đo lên CoreIOT, lệnh từ CoreIOT xuống từng bo và telemetry sau thực thi theo [kịch bản T15](coreiot.md#t15). | Video có V2/RPC Control; đo đối chiếu đầy đủ hai child còn thiếu |
 | Mất Sensor | Từ gói mới cuối tới lúc Control chuyển offline. Mục tiêu 10 s ± một chu kỳ quan sát. AUTO tắt tải, MANUAL vẫn điều khiển được, SECURITY cảnh báo lỗi không giả lập xâm nhập; kiểm tra hồi phục. | Chờ đo |
 | Ngắt và nối lại WAN | AUTO/T07 còn hoạt động; ghi thời gian từ khi WAN trở lại đến khi hai child có telemetry mới. | Chờ đo |
 | T09 | Tách phiên thu bình thường và bất thường trước khi gán nhãn. Tính TP/FP/TN/FN, precision và recall trên nhóm giữ lại. | Chờ đo |
@@ -34,8 +40,4 @@ Ghi tên tệp CSV, ảnh hoặc mốc video ở từng dòng; sao chép vào ph
 
 ## Khép hồ sơ
 
-1. Nhóm tối đa 3 sinh viên. Điền mã lớp, mã nhóm, họ tên, MSSV. Xác nhận công việc thực tế và commit của từng người trong bảng phân công, lưu ý từng thành viên có thể được vấn đáp.
-2. Đối chiếu bố cục với file báo cáo mẫu của giảng viên. Hai tài liệu đầu vào của gói này gồm thông báo và đặc tả. Báo cáo Word bám 6 mục trong thông báo; nhóm cần áp mẫu chính thức khi có tệp đó.
-3. Kho Git ngoại tuyến kèm gói lưu bản cơ sở và lần bổ sung T15 của Codex. Để tiếp tục từ lịch sử này, ở thư mục đã giải nén chạy `git clone depot/SmartLab_Guardian.bundle ../SmartLab_Git`. Làm việc trong thư mục vừa clone. Mỗi thành viên commit đúng phần mình sửa, theo trình tự thực tế.
-4. Tạo repo GitHub của nhóm. Trong bản clone, đặt remote qua `git remote set-url origin <URL-repo-của-nhóm>` rồi `git push -u origin main`. Chọn public hoặc cấp quyền đọc cho giảng viên. Mở URL từ tài khoản có quyền tương đương để kiểm tra.
-5. Đăng video demo thật với quyền xem phù hợp, chèn URL video và URL GitHub vào báo cáo Word, ghi commit được dùng để demo. Xuất PDF theo tên mã lớp/nhóm. Nộp trên LMS tuần 16 theo thông báo. File ZIP hỗ trợ bàn giao nội bộ, với ba sản phẩm nộp được liệt kê trong thông báo.
+Nộp PDF theo mẫu và tên L02_2412712_2412040_2412298_BaoCaoIoT.pdf cùng URL GitHub và video trên LMS tuần 16. Giữ mã nguồn, log, phiên bản kiểm thử và khai báo phạm vi AI. Kiểm tra các liên kết từ phiên không đăng nhập trước khi nộp. Không đưa secrets lên GitHub.

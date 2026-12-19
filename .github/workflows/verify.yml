@@ -17,5 +17,6 @@ jobs:
       - run: pio run -e sensor -e control -e control_ota
       - run: python -m unittest discover -s tests -v
       - run: node tests/rulechain.mjs
+      - run: node tests/dashboard_v2.mjs
       - run: node --check gateway/web/ui.js
       - run: python -m tools.measure --out runtime/evidence

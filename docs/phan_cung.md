@@ -12,10 +12,11 @@ Hai Yolo UNO ESP32-S3, hai cáp USB dữ liệu, DHT20, module ánh sáng analog
 | Control | IN của module driver quạt | 10 | Driver kích mức cao. Cấp tải qua driver đúng dòng định mức. |
 | Control | Tín hiệu PWM servo | 17 | PWM 50 Hz, bắt đầu 1000–1500 µs. Căn lại hai vị trí theo cơ cấu. |
 | Control | LCD1602 SDA / SCL | 11 / 12 | I2C1, LCD HD44780 + PCF8574, mức logic 3,3 V. |
+| Control | Mắt thu IR | 6 | Cổng D3 (đối chiếu pinout); logic 3,3 V. |
 
 Tiny RGB dùng 4 LED GRB 800 kHz, sáng trắng mức 32/255 khi `lightOn` bật. GPIO18 là mặc định dự kiến cho D9; đối chiếu sơ đồ chân thực tế. Tham khảo [hướng dẫn OhStem](https://wiki.ohstem.vn/smart_home_uno/bat_tat_den) và [mẫu Arduino](https://wiki.ohstem.vn/yolo_uno/arduino_yolo_uno/led_rgb). Có thể đổi `roomPixelPin` trong `runtime/keys/controller.json` và nạp cấu hình lại. Cấu hình NVS cũ không có trường này tự dùng GPIO18; `lightPin` cũ không còn điều khiển đèn phòng. Không cần cấp lại khóa.
 
-Các số là GPIO của SoC trong `board.example.json`. Tra sơ đồ chân đúng phiên bản Yolo UNO và lần dây SIG tới GPIO này, hoặc sửa số ở từng tệp cấu hình. Không diễn giải Dn trên đầu Grove thành GPIOn. Tắt nguồn khi cắm dây. Nối chung mass nguồn điều khiển với driver/servo. Chỉ dùng tải mô hình thấp áp. Hướng tham chiếu cho bo và ESP32-S3 có trong tài liệu [1], [8] của báo cáo.
+Các số là GPIO của SoC trong `board.example.json`. Tra sơ đồ chân đúng phiên bản Yolo UNO và lần dây SIG tới GPIO này, hoặc sửa số ở từng tệp cấu hình. Không diễn giải Dn trên đầu Grove thành GPIOn. Tắt nguồn khi cắm dây. Nối chung mass nguồn điều khiển với driver/servo. Chỉ dùng tải mô hình thấp áp. Tham khảo pinout Yolo UNO do nhà sản xuất cung cấp và tài liệu ESP32-S3 chính thức.
 
 ## Build và nạp bằng PlatformIO
 
@@ -47,7 +48,7 @@ Xem console `pio device monitor -p COM5 -b 115200` hoặc bảng DHCP của rout
 
 Tắt nguồn Control trước khi cắm Tiny RGB. Nạp lại môi trường `control` qua USB, giữ cấu hình NVS. Trên web Control, chọn MANUAL khi Sensor online rồi bật/tắt đèn: cả bốn LED ngoài phải sáng trắng/tắt; NeoPixel báo động không đổi. Thử AUTO với tối + PIR và mất Sensor quá 10 giây: lệnh chiếu sáng phải tuân theo logic hiện có. Nếu không sáng, kiểm tra nguồn 3,3 V, cổng, dây và ánh xạ GPIO; chưa coi trạng thái web là bằng chứng LED đã sáng thực tế.
 
-## Kiểm tra báo động SECURITY (Control 1.0.2 / OTA 1.2.1)
+## Kiểm tra báo động SECURITY (bổ sung từ Control 1.0.2 / OTA 1.2.1)
 
 1. Khi Sensor online, chuyển SECURITY, để PIR về false và bảo đảm không có báo động đang chốt.
 2. Kích PIR: `alarmActive=true`, `alarmAcknowledged=false`. Cả Tiny RGB (4 LED) và NeoPixel tích hợp nhấp nháy đỏ đồng bộ theo chu kỳ 1 giây (500 ms sáng, 500 ms tắt); giá trị kênh đỏ lần lượt 48/255 và 96/255.
@@ -56,7 +57,7 @@ Tắt nguồn Control trước khi cắm Tiny RGB. Nạp lại môi trường `c
 
 Không đổi chân GPIO hay cấu hình NVS cho thay đổi này. Kiểm thử native chỉ xác nhận màu/nhịp dự kiến; phải quan sát đèn vật lý khi nghiệm thu.
 
-## LCD 1602 (Control 1.0.3 / OTA 1.2.2)
+## LCD 1602 (bổ sung từ Control 1.0.3 / OTA 1.2.2)
 
 Tắt nguồn, cắm LCD OhStem vào I2C1 của Control (SDA GPIO11/SCL GPIO12). Kiểm tra module 3,3 V; với backpack 5 V có pull-up lên 5 V cần chuyển mức phù hợp, không đưa 5 V vào GPIO ESP32. [Hướng dẫn OhStem](https://wiki.ohstem.vn/yolo_uno/yolo_uno_khoi_lenh/hien_thi/lcd_1602).
 
@@ -65,7 +66,7 @@ Tắt nguồn, cắm LCD OhStem vào I2C1 của Control (SDA GPIO11/SCL GPIO12).
 - Nạp riêng `control` qua USB, giữ nguyên NVS và Sensor. Kiểm tra Serial có LCD online at 0x21 (hoặc địa chỉ đã dò). Nếu có đèn nền nhưng không có chữ, chỉnh biến trở CONTRAST; kiểm tra dây, địa chỉ và loại backpack. Nếu không có LCD, các chức năng cũ vẫn phải chạy.
 - Kiểm thử cả ba mode, báo động/ACK/clear, mất Sensor >10 s, mất LCD (ngắt nguồn trước khi tháo dây), kiểm tra lại HTTP/ACK và Tiny RGB. Chỉ nghiệm thu khi LCD thật hiển thị đúng.
 
-## IR Remote (Control 1.0.4 / OTA 1.2.3)
+## IR Remote (bổ sung từ Control 1.0.4 / OTA 1.2.3)
 
 Ngắt nguồn Controller trước khi cắm mắt thu IR OhStem 3,3 V vào D3–D4, dùng tín hiệu D3 (mặc định GPIO6, kiểm tra đúng sơ đồ bo). Tham khảo https://wiki.ohstem.vn/yolo_uno/yolo_uno_khoi_lenh/cam_bien/ir. Không nhầm với PIR trên Sensor. Dùng Arduino-IRremote 4.4.1, chỉ nhận tín hiệu, không dùng LED feedback. Cấu hình cũ mặc định bật bộ thu, có thể đặt irEnabled=false hoặc irPin theo GPIO thực tế trong controller.json rồi deploy lại.
 
